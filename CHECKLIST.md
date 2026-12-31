@@ -4,7 +4,8 @@ Work top to bottom. Commit after each step.
 
 ## 1. Run the starter
 - [ ] `npm install` then `npx expo start`, open in Expo Go on iPhone
-- [ ] Change the text in `App.tsx`, see it hot-reload
+- [ ] You should see the **Today** screen (Hark-inspired cards + a streak bar)
+- [ ] Read `DESIGN.md` and `src/theme.ts`; tweak a token and watch it hot-reload
 
 ## 2. Tabs and screens
 - [ ] `npx expo install expo-router react-native-safe-area-context react-native-screens expo-linking expo-constants`
@@ -46,7 +47,7 @@ Work top to bottom. Commit after each step.
 - [ ] Pull-to-refresh on Workouts calls the function
 
 ## 9. Polish
-- [ ] Dark mode, app icon, splash screen
+- [ ] Dark mode (tokens already in `theme.dark`), app icon, splash screen
 - [ ] Local notification at 8 pm if no meal logged today
 - [ ] Home-screen widget (stretch: needs a dev build, not Expo Go)
 

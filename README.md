@@ -22,6 +22,8 @@ App.tsx              entry screen (replace with navigation, see CHECKLIST step 2
 src/lib/types.ts     Meal, Workout, DayState types
 src/lib/streaks.ts   streak math (dates in Pacific, YYYY-MM-DD strings)
 src/data/seed.ts     sample data so screens render before the backend is wired
+src/theme.ts         Hark-inspired design tokens (see DESIGN.md)
+src/components/      Card, StreakBar
 ```
 
 ## Stack
