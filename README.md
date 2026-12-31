@@ -1,4 +1,4 @@
-# Lift Log
+# Life Tracker
 
 My iPhone app for tracking lifting and calories, built with Expo (React Native + TypeScript).
 
