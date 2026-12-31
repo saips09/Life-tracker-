@@ -19,7 +19,7 @@ export function StreakBar({ title, days }: { title: string; days: StreakDay[] })
       <View style={styles.pills}>
         {days.map((d) => (
           <View key={d.day} style={[styles.pill, { backgroundColor: fill[d.state] }]}>
-            <Text style={[styles.letter, { color: d.state === 'upcoming' ? colors.ink50 : '#fff' }]}>{d.letter}</Text>
+            <Text style={[styles.letter, { color: d.state === 'upcoming' || d.state === 'today' ? colors.ink : '#fff' }]}>{d.letter}</Text>
           </View>
         ))}
       </View>
@@ -32,5 +32,5 @@ const styles = StyleSheet.create({
   title: { width: 96 },
   pills: { flexDirection: 'row', gap: 6, flex: 1 },
   pill: { flex: 1, height: 28, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
-  letter: { fontSize: 12, fontWeight: '600' },
+  letter: { fontSize: 14, fontWeight: '600' },
 });

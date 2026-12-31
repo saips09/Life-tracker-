@@ -4,7 +4,7 @@ export const colors = {
   card: '#ffffff',      // cards sit on the background
   cardMuted: '#e8e8ea', // grey card for charts
   ink: '#1d1d1f',       // main text + the one data series
-  ink50: 'rgba(29,29,31,0.5)', // secondary text, axis labels
+  ink50: 'rgba(29,29,31,0.68)', // secondary text, axis labels
   ink30: 'rgba(29,29,31,0.3)', // muted context
   ink14: 'rgba(29,29,31,0.14)', // hairlines, dashed reference lines
   ink07: 'rgba(29,29,31,0.07)', // gridlines, empty pills
@@ -27,8 +27,8 @@ export const radius = { pill: 999, card: 20, chip: 12 };
 export const type = {
   // Big, quiet headline; numbers in a monospace so they line up.
   title: { fontSize: 34, fontWeight: '700' as const, letterSpacing: -0.5, color: colors.ink },
-  section: { fontSize: 13, fontWeight: '600' as const, letterSpacing: 0.6, textTransform: 'uppercase' as const, color: colors.ink50 },
-  body: { fontSize: 16, color: colors.ink },
-  caption: { fontSize: 13, color: colors.ink50 },
+  section: { fontSize: 14, fontWeight: '600' as const, letterSpacing: 0.6, textTransform: 'uppercase' as const, color: colors.ink50 },
+  body: { fontSize: 17, color: colors.ink },
+  caption: { fontSize: 15, color: colors.ink50 },
   number: { fontSize: 28, fontWeight: '600' as const, fontFamily: 'Menlo', color: colors.ink },
 };
