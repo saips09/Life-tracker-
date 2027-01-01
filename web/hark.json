@@ -1,0 +1,94 @@
+{
+  "actions": [
+    {
+      "id": "add-to-hevy",
+      "kind": "prompt",
+      "label": "Add to Hevy",
+      "prompt": "Add my finished workout to Hevy: post the Hevy JSON my Lift Log page saved for the workout I just tapped Add to Hevy on (its hevyPending payload: title, start_time and end_time at -08:00, and each exercise with its exercise_template_id and sets of type normal or warmup with weight_lb, reps and rpe when set) to Hevy's API with my key."
+    },
+    {
+      "id": "reimport-hevy",
+      "kind": "prompt",
+      "label": "Re-import Hevy history",
+      "prompt": "Re-import my full workout history from Hevy into my Lift Log page, keeping workouts I logged in the app and skipping ones already there."
+    },
+    {
+      "id": "sync-health",
+      "kind": "prompt",
+      "label": "Sync Apple Health",
+      "prompt": "Sync my Apple Health data into my Lift Log page: read my iPhone's health summary for the last 7 days and push each day with set_health_day, subtracting strength-workout kcal from active kcal so Hevy lifting isn't double counted."
+    },
+    {
+      "id": "auto-sync-health",
+      "kind": "prompt",
+      "label": "Auto-sync nightly",
+      "prompt": "Set up a nightly 10 PM Pacific sync of my Apple Health data into my Lift Log page."
+    },
+    {
+      "id": "ask-hark-food",
+      "kind": "prompt",
+      "label": "Ask Hark for an estimate",
+      "prompt": "Estimate the calories and macros (protein, carbs, fat) for: the food I just typed into Ask Hark on my Lift Log page (its askFood text, with the meal type if I picked one). Give a short breakdown and your best single kcal number, then ask if I want it added to my Lift Log meals as the slot it names for today."
+    },
+    {
+      "id": "ask-hark",
+      "kind": "prompt",
+      "label": "Send",
+      "prompt": "Help me with this in Lift Log: the request I just typed into Ask Hark (its askHark text, with the current tab). Answer, and if it means logging food or workouts, tell me what you'd add and ask first."
+    },
+    {
+      "id": "pull-workouts",
+      "kind": "prompt",
+      "label": "Pull in workouts",
+      "prompt": "Pull my latest workouts from my connected apps (Hevy via API, Apple Health) into Lift Log: add any missing workouts and today's movement, then tell me what you added."
+    },
+    {
+      "id": "show-progress",
+      "kind": "prompt",
+      "label": "Show my progress",
+      "prompt": "Summarize my progress in Lift Log: this week's workouts vs my weekday goal, volume trend, PRs, calories eaten vs burned and my logging streak. Keep it short."
+    },
+    {
+      "id": "send-workouts",
+      "kind": "prompt",
+      "label": "Send workouts to my apps",
+      "prompt": "Send any Lift Log workouts not yet in my connected apps (Hevy) there. List what you'd send and ask me before posting."
+    },
+    {
+      "id": "connect-fitbit",
+      "kind": "prompt",
+      "label": "Connect Fitbit",
+      "prompt": "Connect my Fitbit to my Lift Log page so its calories, steps and workouts sync in."
+    },
+    {
+      "id": "connect-garmin",
+      "kind": "prompt",
+      "label": "Connect Garmin",
+      "prompt": "Connect my Garmin to my Lift Log page so its calories, steps and workouts sync in."
+    },
+    {
+      "id": "connect-oura",
+      "kind": "prompt",
+      "label": "Connect Oura",
+      "prompt": "Connect my Oura ring to my Lift Log page so its calories, steps and workouts sync in."
+    },
+    {
+      "id": "connect-whoop",
+      "kind": "prompt",
+      "label": "Connect WHOOP",
+      "prompt": "Connect my WHOOP to my Lift Log page so its calories, steps and workouts sync in."
+    },
+    {
+      "id": "connect-samsung",
+      "kind": "prompt",
+      "label": "Connect Samsung Health",
+      "prompt": "Connect my Samsung Health to my Lift Log page so its calories, steps and workouts sync in."
+    },
+    {
+      "id": "connect-googlefit",
+      "kind": "prompt",
+      "label": "Connect Google Fit",
+      "prompt": "Connect my Google Fit to my Lift Log page so its calories, steps and workouts sync in."
+    }
+  ]
+}

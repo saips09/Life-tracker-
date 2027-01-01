@@ -1,0 +1,100 @@
+{
+  "title": "Lift Log",
+  "summary": "Sai's meals and Hevy workouts, kept so the tracker shows the same data every day.",
+  "refresh": null,
+  "sources": [],
+  "actions": {
+    "add_meal": {
+      "example": { "id": "m-example", "day": "2026-12-30", "name": "Banana", "slot": "Snack", "kcal": 105, "proteinGrams": 1, "carbsGrams": 27, "fatGrams": 0, "time": "14:00", "useShort": true, "loggedAt": "2026-12-30T22:00:00.000Z" },
+      "visitors": true
+    },
+    "update_meal": {
+      "example": { "id": "seed-m6", "time": "15:30", "useShort": true },
+      "visitors": true
+    },
+    "delete_meal": {
+      "example": { "id": "m-example" },
+      "visitors": true
+    },
+    "set_meal_health": {
+      "example": { "id": "seed-m6", "level": "unhealthy" },
+      "visitors": true
+    },
+    "add_burned": {
+      "example": { "id": "b-example", "day": "2026-12-30", "time": "18:00", "label": "Walk", "kcal": 150 },
+      "visitors": true
+    },
+    "delete_burned": {
+      "example": { "id": "b-example" },
+      "visitors": true
+    },
+    "set_body_weight": {
+      "example": { "kg": 80.7 },
+      "visitors": true
+    },
+    "save_profile": {
+      "example": { "name": "Sai", "bio": "Lifting since Sep 2025", "photoDataUrl": null, "heightCm": 178, "goal": "Cut" },
+      "visitors": false
+    },
+    "set_include_resting": {
+      "example": { "on": false },
+      "visitors": true
+    },
+    "set_health_day": {
+      "example": { "day": "2026-12-30", "activeKcal": 420, "restingKcal": 1780, "steps": 8120, "bodyWeightKg": 80.7, "workouts": [{ "start": "07:30", "minutes": 30, "activeKcal": 150, "activity": "Walking" }] },
+      "visitors": false
+    },
+    "add_workout": {
+      "example": { "id": "w-example", "day": "2026-12-30", "title": "Back, Shoulder n Biceps", "durationMin": 95, "volumeLb": 22000, "url": "" },
+      "visitors": true
+    },
+    "delete_workout": {
+      "example": { "id": "w-example" },
+      "visitors": true
+    },
+    "save_routine": {
+      "example": { "id": "r-example", "name": "Push day", "exercises": [{ "name": "Bench Press (Barbell)", "sets": 3, "reps": "6-10", "restSec": 120, "hevyTemplateId": null }, { "name": "My custom raise", "sets": 2, "reps": "12", "restSec": null, "hevyTemplateId": null }] },
+      "visitors": true
+    },
+    "delete_routine": {
+      "example": { "id": "r-example" },
+      "visitors": true
+    },
+    "save_active": {
+      "example": { "data": { "id": "w-live-example", "title": "Legs", "startedAt": 1798704000000, "exercises": [{ "name": "Leg Extension (Machine)", "hevyTemplateId": "75A4F6C4", "restSec": 150, "targetReps": "8", "sets": [{ "w": "120", "r": "8", "done": true }] }] } },
+      "visitors": true
+    },
+    "discard_active": {
+      "example": {},
+      "visitors": true
+    },
+    "finish_workout": {
+      "example": { "id": "w-live-example", "day": "2026-12-30", "title": "Legs", "startTime": "17:00", "startedAt": 1798678800000, "endedAt": 1798683000000, "exercises": [{ "name": "Leg Extension (Machine)", "hevyTemplateId": "75A4F6C4", "sets": [{ "weightLb": 120, "reps": 8 }, { "weightLb": 130, "reps": 6 }] }] },
+      "visitors": true
+    },
+    "save_settings": {
+      "example": { "units": { "weight": "kg", "energy": "kcal" }, "workouts": { "restSec": 120, "showRpe": true }, "nutrition": { "kcalTarget": 2200, "proteinTarget": 160 }, "appearance": { "theme": "system" }, "includeResting": false, "bodyWeightKg": 80.7 },
+      "visitors": false
+    },
+    "ask_food": {
+      "example": { "text": "2 slices of Costco pepperoni pizza", "slot": "Lunch", "picked": false, "day": "2026-12-30" },
+      "visitors": true
+    },
+    "ask_hark": {
+      "example": { "text": "How many kcal in a masala dosa?", "tab": "Meals", "slot": "Lunch", "picked": false, "day": "2026-12-30" },
+      "visitors": true
+    },
+    "reset_day_meals": {
+      "example": { "day": "2026-12-30" },
+      "visitors": false
+    },
+    "delete_all_data": {
+      "example": { "confirm": "DELETE" },
+      "visitors": false
+    },
+    "mark_hevy_sent": {
+      "example": { "id": "w-live-example" },
+      "visitors": true
+    }
+  }
+}
