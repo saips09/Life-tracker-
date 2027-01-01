@@ -155,7 +155,7 @@ export function AddFoodSheet({ visible, onClose, day, edit, template }: Props) {
   return (
     <Sheet
       visible={visible}
-      title={edit ? 'Edit food' : isEdit ? slot : 'Add food'}
+      title={edit ? 'Edit food' : 'Add food'}
       onClose={onClose}
       onConfirm={isEdit ? save : undefined}
       confirmDisabled={isEdit && !kcal}

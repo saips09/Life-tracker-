@@ -68,9 +68,9 @@ export function demoData(today: string = localISO()): AppData {
   const rotation = ['chest-triceps', 'legs', 'back-shoulder-biceps', 'upper'];
   let r = 0;
 
-  for (let back = 24; back >= 0; back--) {
+  for (let back = 27; back >= 0; back--) {
     const day = addDays(today, -back);
-    const week = Math.floor((24 - back) / 7);
+    const week = Math.floor((27 - back) / 7);
 
     // Meals: every day except one missed day two weeks ago; today only up to lunch + snack.
     if (back !== 13) {
@@ -92,7 +92,7 @@ export function demoData(today: string = localISO()): AppData {
     }
 
     // Lifts: weekdays, with one skipped Wednesday, and today not lifted yet.
-    if (isWeekday(day) && back !== 0 && !(back > 14 && dayOfWeek(day) === 3)) {
+    if (isWeekday(day) && back !== 0 && !(back >= 15 && back <= 21 && dayOfWeek(day) === 3)) {
       const id = rotation[r++ % rotation.length];
       const routine = defaultRoutines.find((x) => x.id === id) ?? defaultRoutines[0];
       const exercises = buildExercises(routine, rand, week);

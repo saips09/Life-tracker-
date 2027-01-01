@@ -58,6 +58,8 @@ jobs:
           if [ "${GITHUB_REF_TYPE}" != "tag" ]; then VERSION="$(node -p "require('./app.json').expo.version")-${GITHUB_SHA::7}"; fi
           mkdir -p out
           cp android/app/build/outputs/apk/release/app-release.apk "out/LiftLog-${VERSION}.apk"
+          # Stable name so releases/latest/download/LiftLog.apk always points at the newest build
+          cp android/app/build/outputs/apk/release/app-release.apk out/LiftLog.apk
           echo "file=out/LiftLog-${VERSION}.apk" >> "$GITHUB_OUTPUT"
           ls -la out
 
@@ -72,5 +74,7 @@ jobs:
         with:
           name: Lift Log ${{ github.ref_name }}
           body_path: docs/RELEASE_NOTES.md
-          files: ${{ steps.apk.outputs.file }}
+          files: |
+            ${{ steps.apk.outputs.file }}
+            out/LiftLog.apk
           make_latest: true

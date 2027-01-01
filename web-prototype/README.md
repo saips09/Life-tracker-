@@ -1,8 +1,10 @@
-# Lift Log web app
+# Web prototype (archived)
 
-The Hark Page version of Lift Log (Today, Meals, Workouts, Profile, Settings, Ask Hark button).
-- index.html: the app UI
-- app/: backend (app.ts, schema.sql, manifest.json)
-- hark.json: chat prompt buttons
+This folder is the first version of Lift Log, built as a web page that runs inside the
+Hark app (it loads `hark.js` for storage and sign-in, so it does not run on its own).
+It was the design playground for the screens, colours and streak bars that the native
+app now ships.
 
-It runs inside Hark (uses hark.js for data and sign-in). Personal workout history is not included.
+The real app is the Expo / React Native project at the repository root. Nothing in the
+native app imports from this folder, and TypeScript and Jest ignore it. No personal
+workout history is included.

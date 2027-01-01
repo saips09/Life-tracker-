@@ -190,7 +190,7 @@ const useStyles = makeStyles(({ c, shadow }) => ({
   segStack: { flexDirection: 'column', gap: 2, minHeight: 60, paddingVertical: 6 },
   field: { flex: 1, marginBottom: space.lg },
   inputRow: { flexDirection: 'row', alignItems: 'center', gap: space.xs, backgroundColor: c.section, borderRadius: radius.chip, paddingHorizontal: space.md, marginTop: 6, boxShadow: shadow.inset },
-  input: { flex: 1, minHeight: 48, fontSize: 17, color: c.ink, paddingVertical: space.sm, outlineWidth: 0 },
+  input: { flex: 1, minWidth: 0, width: 0, minHeight: 48, fontSize: 17, color: c.ink, paddingVertical: space.sm, outlineWidth: 0 },
   track: { height: 12, borderRadius: 6, backgroundColor: c.recess, boxShadow: shadow.inset, overflow: 'hidden', padding: 0 },
   fill: { height: 12, borderRadius: 6, boxShadow: 'inset 0px 1px 0px rgba(255,255,255,0.35), 0px 1px 2px rgba(0,0,0,0.18)' },
   medallion: { backgroundColor: c.card, alignItems: 'center', justifyContent: 'center', boxShadow: shadow.md },
