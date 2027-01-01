@@ -2,6 +2,7 @@ appId: com.saips09.liftlog
 ---
 - launchApp:
     clearState: true
+- runFlow: dismiss-anr.yaml
 - extendedWaitUntil:
     visible: "Your day starts here"
     timeout: 40000

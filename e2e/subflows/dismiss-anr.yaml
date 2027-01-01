@@ -1,0 +1,8 @@
+appId: com.saips09.liftlog
+---
+# The emulator's launcher sometimes shows "isn't responding" on a cold CI boot.
+- runFlow:
+    when:
+      visible: ".*isn't responding"
+    commands:
+      - tapOn: "Wait"

@@ -3,6 +3,7 @@ name: Main journey
 ---
 - launchApp:
     clearState: true
+- runFlow: ../subflows/dismiss-anr.yaml
 - extendedWaitUntil:
     visible: "Your day starts here"
     timeout: 40000

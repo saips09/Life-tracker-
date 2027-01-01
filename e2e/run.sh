@@ -9,6 +9,13 @@ mkdir -p "$OUT/shots" "$OUT/video" "$OUT/maestro"
 export MAESTRO_CLI_NO_ANALYTICS=1 MAESTRO_DRIVER_STARTUP_TIMEOUT=180000
 
 adb wait-for-device
+# Let the system settle so launcher ANRs do not land on top of the app under test.
+for i in $(seq 1 60); do [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = "1" ] && break; sleep 2; done
+adb shell settings put global hide_error_dialogs 1 || true
+adb shell settings put secure show_first_crash_dialog_dev_option 0 || true
+sleep 20
+adb shell input keyevent KEYCODE_HOME
+adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS > /dev/null 2>&1 || true
 adb shell getprop ro.build.version.release > "$OUT/device.txt"
 adb shell wm size >> "$OUT/device.txt"
 adb shell wm density >> "$OUT/device.txt"
@@ -55,7 +62,7 @@ for i in $(seq 1 12); do adb pull /sdcard/rec$i.mp4 "$OUT/video/" > /dev/null 2>
 kill $LOGCAT 2>/dev/null || true
 
 # Screenshots taken by takeScreenshot land relative to the working directory.
-find . -path ./node_modules -prune -o -path ./android -prune -o -path ./e2e-out -prune -o -name '*.png' -newer e2e/run.sh -print -exec mv {} "$OUT/shots/" \; 2>/dev/null || true
+find . e2e e2e/flows -maxdepth 1 -name '*.png' -exec mv {} "$OUT/shots/" \; 2>/dev/null || true
 
 # Evidence digest
 grep -E " (E|F) |ReactNativeJS|AndroidRuntime|FATAL|Exception|ReactNative" "$OUT/logcat-full.txt" | grep -v -E "chatty|GoogleApiManager|Finsky|GmsClient|WindowManager: Exception|hwcomposer|EGL_emulation" > "$OUT/logcat-app.txt" || true
