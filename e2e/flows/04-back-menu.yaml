@@ -1,0 +1,16 @@
+appId: com.saips09.liftlog
+name: Back closes the long-press menu
+---
+- runFlow: ../subflows/demo.yaml
+- tapOn:
+    id: "tab-meals"
+- longPressOn:
+    text: "Protein shake, 180 kcal"
+- extendedWaitUntil:
+    visible: "Duplicate"
+    timeout: 5000
+- back
+- extendedWaitUntil:
+    notVisible: "Duplicate"
+    timeout: 5000
+- assertVisible: "Quick add"

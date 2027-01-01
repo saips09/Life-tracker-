@@ -1,0 +1,21 @@
+appId: com.saips09.liftlog
+name: Back during a workout asks before discarding
+---
+- runFlow: ../subflows/demo.yaml
+- tapOn:
+    id: "tab-workouts"
+- tapOn:
+    id: "plus"
+- tapOn: "Legs"
+- tapOn: "Start Legs"
+- extendedWaitUntil:
+    visible: "Add set"
+    timeout: 5000
+- tapOn: "Add set to .*"
+- back
+- extendedWaitUntil:
+    visible: "Discard workout\\?"
+    timeout: 5000
+- takeScreenshot: 31-discard-alert
+- tapOn: "Keep going"
+- assertVisible: "Add set"

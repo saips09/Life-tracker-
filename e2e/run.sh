@@ -1,0 +1,71 @@
+#!/usr/bin/env bash
+# Runs inside reactivecircus/android-emulator-runner. Installs the APK, records the
+# screen and logcat, runs every Maestro flow in e2e/flows, then gathers evidence.
+set -u
+PKG=com.saips09.liftlog
+OUT="$PWD/e2e-out"
+APK=android/app/build/outputs/apk/release/app-release.apk
+mkdir -p "$OUT/shots" "$OUT/video" "$OUT/maestro"
+export MAESTRO_CLI_NO_ANALYTICS=1 MAESTRO_DRIVER_STARTUP_TIMEOUT=180000
+
+adb wait-for-device
+adb shell getprop ro.build.version.release > "$OUT/device.txt"
+adb shell wm size >> "$OUT/device.txt"
+adb shell wm density >> "$OUT/device.txt"
+ls -la "$APK" | tee -a "$OUT/device.txt"
+
+adb install -r "$APK" 2>&1 | tee "$OUT/install.txt"
+adb logcat -c
+adb logcat -v threadtime > "$OUT/logcat-full.txt" 2>&1 &
+LOGCAT=$!
+
+# screenrecord stops at 180 s, so record back-to-back segments until told to stop.
+( i=1; while [ ! -f "$OUT/.stop" ] && [ $i -le 12 ]; do adb shell screenrecord --bit-rate 3000000 --time-limit 170 /sdcard/rec$i.mp4; i=$((i+1)); done ) &
+REC=$!
+
+adb shell dumpsys gfxinfo $PKG reset > /dev/null 2>&1 || true
+
+: > "$OUT/summary.txt"
+FAIL=0
+for f in e2e/flows/*.yaml; do
+  name=$(basename "$f" .yaml)
+  echo "=== $name" | tee -a "$OUT/summary.txt"
+  start=$(date +%s)
+  if maestro test "$f" --format junit --output "$OUT/maestro/$name.xml" --debug-output "$OUT/maestro/$name" > "$OUT/maestro/$name.log" 2>&1; then
+    echo "PASS $name ($(( $(date +%s) - start ))s)" | tee -a "$OUT/summary.txt"
+  else
+    FAIL=1
+    echo "FAIL $name ($(( $(date +%s) - start ))s)" | tee -a "$OUT/summary.txt"
+    tail -40 "$OUT/maestro/$name.log" >> "$OUT/summary.txt"
+    adb exec-out screencap -p > "$OUT/shots/FAIL-$name.png" || true
+  fi
+  # Did the app die during this flow?
+  adb shell pidof $PKG > /dev/null && echo "  app alive after $name" >> "$OUT/summary.txt" || echo "  APP NOT RUNNING after $name" >> "$OUT/summary.txt"
+done
+
+adb shell dumpsys gfxinfo $PKG > "$OUT/gfxinfo.txt" 2>&1 || true
+adb shell dumpsys meminfo $PKG > "$OUT/meminfo.txt" 2>&1 || true
+adb exec-out screencap -p > "$OUT/shots/zz-final.png" || true
+
+touch "$OUT/.stop"
+adb shell pkill -INT screenrecord || true
+sleep 4
+kill $REC 2>/dev/null || true
+for i in $(seq 1 12); do adb pull /sdcard/rec$i.mp4 "$OUT/video/" > /dev/null 2>&1 || break; done
+kill $LOGCAT 2>/dev/null || true
+
+# Screenshots taken by takeScreenshot land relative to the working directory.
+find . -path ./node_modules -prune -o -path ./android -prune -o -path ./e2e-out -prune -o -name '*.png' -newer e2e/run.sh -print -exec mv {} "$OUT/shots/" \; 2>/dev/null || true
+
+# Evidence digest
+grep -E " (E|F) |ReactNativeJS|AndroidRuntime|FATAL|Exception|ReactNative" "$OUT/logcat-full.txt" | grep -v -E "chatty|GoogleApiManager|Finsky|GmsClient|WindowManager: Exception|hwcomposer|EGL_emulation" > "$OUT/logcat-app.txt" || true
+grep -E "ReactNativeJS|AndroidRuntime|FATAL EXCEPTION|SoLoader|hermes|Reanimated|Worklets" "$OUT/logcat-full.txt" > "$OUT/logcat-rn.txt" || true
+{
+  echo "--- FATAL count: $(grep -c 'FATAL EXCEPTION' "$OUT/logcat-full.txt")"
+  echo "--- ReactNativeJS E count: $(grep -cE ' E ReactNativeJS' "$OUT/logcat-full.txt")"
+  echo "--- ReactNativeJS W count: $(grep -cE ' W ReactNativeJS' "$OUT/logcat-full.txt")"
+  grep -A3 -E "Janky frames|Total frames|50th|90th|95th|99th" "$OUT/gfxinfo.txt" | head -30
+} >> "$OUT/summary.txt"
+rm -f "$OUT/.stop"
+cat "$OUT/summary.txt"
+exit $FAIL

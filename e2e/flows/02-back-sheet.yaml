@@ -1,0 +1,16 @@
+appId: com.saips09.liftlog
+name: Back closes the Add food sheet
+---
+- runFlow: ../subflows/demo.yaml
+- tapOn:
+    id: "tab-meals"
+- tapOn:
+    id: "plus"
+- extendedWaitUntil:
+    visible: "Search foods"
+    timeout: 5000
+- back
+- extendedWaitUntil:
+    notVisible: "Search foods"
+    timeout: 5000
+- assertVisible: "Quick add"

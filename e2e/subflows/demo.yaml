@@ -1,0 +1,11 @@
+appId: com.saips09.liftlog
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "Your day starts here"
+    timeout: 40000
+- tapOn: "Explore with demo data"
+- extendedWaitUntil:
+    visible: "Net calories"
+    timeout: 10000

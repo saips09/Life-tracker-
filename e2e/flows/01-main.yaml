@@ -1,0 +1,109 @@
+appId: com.saips09.liftlog
+name: Main journey
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "Your day starts here"
+    timeout: 40000
+- takeScreenshot: 01-first-run
+- tapOn: "Explore with demo data"
+- extendedWaitUntil:
+    visible: "Net calories"
+    timeout: 10000
+- takeScreenshot: 02-today
+- scroll
+- takeScreenshot: 03-today-scrolled
+# Meals tab
+- tapOn:
+    id: "tab-meals"
+- extendedWaitUntil:
+    visible: "Quick add"
+    timeout: 5000
+- takeScreenshot: 04-meals
+# Add food sheet
+- tapOn:
+    id: "plus"
+- extendedWaitUntil:
+    visible: "Search foods"
+    timeout: 5000
+- takeScreenshot: 05-add-food-sheet
+- tapOn: "Search foods"
+- inputText: "apple"
+- takeScreenshot: 06-search-keyboard
+- tapOn: "Apple"
+- extendedWaitUntil:
+    visible: "Add to .*"
+    timeout: 5000
+- takeScreenshot: 07-confirm-step
+- tapOn: "Add to .*"
+- extendedWaitUntil:
+    notVisible: "Add to .*"
+    timeout: 5000
+- takeScreenshot: 08-meal-added
+# Long-press quick actions
+- longPressOn:
+    text: "Apple, 95 kcal"
+    index: 0
+- extendedWaitUntil:
+    visible: "Duplicate"
+    timeout: 5000
+- takeScreenshot: 09-quick-actions
+- tapOn: "Duplicate"
+- extendedWaitUntil:
+    notVisible: "Duplicate"
+    timeout: 5000
+# Swipe to delete
+- swipe:
+    from:
+      text: "Apple, 95 kcal"
+      index: 0
+    direction: LEFT
+    duration: 400
+- takeScreenshot: 10-swipe-revealed
+- tapOn: "Delete"
+- takeScreenshot: 11-after-delete
+# Workouts tab
+- tapOn:
+    id: "tab-workouts"
+- extendedWaitUntil:
+    visible: "History"
+    timeout: 5000
+- takeScreenshot: 12-workouts
+- scroll
+- scroll
+- takeScreenshot: 13-workouts-scrolled
+# Start a workout
+- tapOn:
+    id: "plus"
+- extendedWaitUntil:
+    visible: "Start workout"
+    timeout: 5000
+- tapOn: "Legs"
+- tapOn: "Start Legs"
+- extendedWaitUntil:
+    visible: "Add set"
+    timeout: 5000
+- takeScreenshot: 14-session
+- tapOn: "Add set to .*"
+- tapOn: "Add set to .*"
+- extendedWaitUntil:
+    visible: "Set 2"
+    timeout: 5000
+- takeScreenshot: 15-session-sets
+- tapOn: "Finish"
+- extendedWaitUntil:
+    visible: "History"
+    timeout: 8000
+- takeScreenshot: 16-finished
+# Dark mode
+- tapOn:
+    id: "tab-profile"
+- tapOn: "Dark"
+- takeScreenshot: 17-profile-dark
+- tapOn:
+    id: "tab-today"
+- takeScreenshot: 18-today-dark
+- tapOn:
+    id: "tab-meals"
+- takeScreenshot: 19-meals-dark

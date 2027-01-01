@@ -1,0 +1,18 @@
+appId: com.saips09.liftlog
+name: Back pops a workout detail screen
+---
+- runFlow: ../subflows/demo.yaml
+- tapOn:
+    id: "tab-workouts"
+- tapOn:
+    text: "Legs, .*"
+    index: 0
+- extendedWaitUntil:
+    visible: "Repeat this workout"
+    timeout: 5000
+- takeScreenshot: 30-detail
+- back
+- extendedWaitUntil:
+    visible: "History"
+    timeout: 5000
+- assertNotVisible: "Repeat this workout"

@@ -1,0 +1,28 @@
+appId: com.saips09.liftlog
+name: Scroll every tab
+---
+- runFlow: ../subflows/demo.yaml
+- repeat:
+    times: 3
+    commands:
+      - scroll
+- tapOn:
+    id: "tab-workouts"
+- repeat:
+    times: 4
+    commands:
+      - swipe:
+          direction: UP
+          duration: 250
+- repeat:
+    times: 4
+    commands:
+      - swipe:
+          direction: DOWN
+          duration: 250
+- tapOn:
+    id: "tab-meals"
+- tapOn: "Previous day"
+- tapOn: "Previous day"
+- tapOn: "Next day"
+- takeScreenshot: 32-meals-prev-day
