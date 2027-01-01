@@ -68,9 +68,13 @@ export function OverlayHost({ children }: { children: ReactNode }) {
     });
   }, []);
   const ctx = useMemo(() => ({ set }), [set]);
+  const covered = nodes.length > 0;
   return (
     <OverlayCtx.Provider value={ctx}>
-      {children}
+      {/* While a sheet is up, screen readers (and UI tests) only see the sheet. */}
+      <View style={{ flex: 1 }} importantForAccessibility={covered ? 'no-hide-descendants' : 'auto'} accessibilityElementsHidden={covered}>
+        {children}
+      </View>
       {nodes.map(([k, n]) => (
         <Fragment key={k}>{n}</Fragment>
       ))}

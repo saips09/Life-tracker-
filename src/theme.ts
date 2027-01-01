@@ -103,7 +103,9 @@ export const TAP = 44;
 export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32, xxxl: 48 };
 export const radius = { pill: 999, card: 22, sheet: 28, chip: 14 };
 
-const mono = Platform.select({ ios: 'Menlo', android: 'monospace', default: 'ui-monospace, Menlo, monospace' });
+// Android's 'monospace' (Droid Sans Mono) spaces commas like digits ("27 , 150"); Roboto with
+// tabular figures keeps columns aligned without that.
+const mono = Platform.select({ ios: 'Menlo', android: undefined, default: 'ui-monospace, Menlo, monospace' });
 
 /**
  * iOS-size type. Body is 17; nothing smaller than 14. Every style carries an explicit

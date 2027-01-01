@@ -88,9 +88,11 @@ name: Main journey
 - tapOn:
     id: "plus"
 - extendedWaitUntil:
-    visible: "Start workout"
+    visible:
+      id: "routine-legs"
     timeout: 5000
-- tapOn: "Legs"
+- tapOn:
+    id: "routine-legs"
 - tapOn:
     id: "start-routine"
 - extendedWaitUntil:

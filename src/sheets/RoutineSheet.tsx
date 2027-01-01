@@ -60,6 +60,8 @@ export function RoutineSheet({ visible, onClose, onStart }: { visible: boolean; 
             return (
               <Animated.View key={r.id} entering={lm.entering(i)} layout={lm.layout}>
               <PressScale
+                testID={`routine-${r.id}`}
+                accessibilityLabel={r.name}
                 accessibilityRole="radio"
                 accessibilityState={{ checked: on }}
                 onPress={() => {

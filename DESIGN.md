@@ -75,10 +75,33 @@ tokens with its own values; Settings → Appearance picks System, Light or Dark.
 | `small`, `section` | 14 | metadata, section labels (uppercase, tracked) |
 | `number` | 24–44 monospace, tabular | numbers that should line up |
 
+## Motion
+
+All motion runs on the UI thread (Reanimated 4 worklets and layout animations), so it
+stays at 60 fps while JavaScript is busy. Primitives live in `src/components/anim.tsx`.
+
+| What | How |
+|---|---|
+| Tab bar | a raised pill springs under the selected tab; the icon pops; the new pane fades and slides in from its side |
+| Sheets | spring up from the bottom while the app behind scales to 94 % and rounds its corners; ride above the keyboard; swipe down or Android back to dismiss |
+| Lists | rows enter with a short staggered fade-down spring; deleted rows fade out and the rest spring up to close the gap |
+| Numbers | kcal totals count up to their new value (`CountUp`) |
+| Charts | macro ring arcs sweep in one after another, calorie bars grow from the baseline, streak pills pop in week by week, progress fills grow |
+| Press | cards, buttons and chips scale down on press (`PressScale`) with a Material ripple on Android |
+| Haptics | selection tick on tabs and choices, a firm tap on add, a warning buzz on delete, success on finish (`expo-haptics`) |
+| Finish workout | a card springs in with a ring burst and confetti; gold with "New personal record!" when a set beats your best |
+| Loading | skeleton blocks with a sweeping highlight until saved data is read |
+| Lift Log AI | bouncing typing dots, then the breakdown card and its items spring in |
+
+**Reduced motion** shortens instead of removing: durations drop to about a third, springs
+become short eases, and stagger, overshoot and confetti are dropped.
+
 ## Components
 
 - `Card`, `Section`, `PillButton`, `IconButton`, `Chip`, `Segmented`, `Field`, `Progress`, `Stat`, `Medallion` — `src/components/ui.tsx`
-- `Sheet`, `SheetBackdrop`, `QuickActionsHost` + `ActionRow`, `Stack` — `src/components/motion.tsx` (Reanimated + Gesture Handler)
+- `Sheet`, `SheetBackdrop`, `OverlayHost` + `Portal`, `QuickActionsHost` + `ActionRow`, `Stack`, `useBack` — `src/components/motion.tsx` (Reanimated + Gesture Handler + Keyboard Controller)
+- `PressScale`, `CountUp`, `Skeleton`, `TypingDots`, `useMotion`, `useListMotion`, `haptic` — `src/components/anim.tsx`
+- `Celebration` — finish-workout burst
 - `MacroRing`, `CalorieBars`, `Legend` — `src/components/charts.tsx` (react-native-svg)
 - `StreakBar` — one week row of day pills, shared by both streaks
 - `EmptyState`, `Icon` (hand-drawn 24 pt line icons)

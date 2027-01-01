@@ -32,13 +32,17 @@ REC=$!
 
 adb shell dumpsys gfxinfo $PKG reset > /dev/null 2>&1 || true
 
+maestro --version > "$OUT/maestro-version.txt" 2>&1 || true
+OUTFLAG="--debug-output"
+maestro test --help 2>&1 | grep -q -- "--test-output-dir" && OUTFLAG="--test-output-dir"
+
 : > "$OUT/summary.txt"
 FAIL=0
 for f in e2e/flows/*.yaml; do
   name=$(basename "$f" .yaml)
   echo "=== $name" | tee -a "$OUT/summary.txt"
   start=$(date +%s)
-  if maestro test "$f" --format junit --output "$OUT/maestro/$name.xml" --debug-output "$OUT/maestro/$name" > "$OUT/maestro/$name.log" 2>&1; then
+  if maestro test "$f" --format junit --output "$OUT/maestro/$name.xml" $OUTFLAG "$OUT/maestro/$name" > "$OUT/maestro/$name.log" 2>&1; then
     echo "PASS $name ($(( $(date +%s) - start ))s)" | tee -a "$OUT/summary.txt"
   else
     FAIL=1
@@ -62,7 +66,11 @@ for i in $(seq 1 12); do adb pull /sdcard/rec$i.mp4 "$OUT/video/" > /dev/null 2>
 kill $LOGCAT 2>/dev/null || true
 
 # Screenshots taken by takeScreenshot land relative to the working directory.
-find . e2e e2e/flows -maxdepth 1 -name '*.png' -exec mv {} "$OUT/shots/" \; 2>/dev/null || true
+find . e2e e2e/flows e2e/subflows "$HOME/.maestro" -maxdepth 6 -name '[0-9][0-9]-*.png' -not -path '*/node_modules/*' -not -path './android/*' -not -path './e2e-out/*' -exec cp {} "$OUT/shots/" \; 2>/dev/null || true
+echo "--- where screenshots landed:" >> "$OUT/summary.txt"
+find "$HOME" /tmp "$PWD" -name '02-today.png' -not -path '*/node_modules/*' 2>/dev/null | head -5 >> "$OUT/summary.txt" || true
+find "$HOME" /tmp "$PWD" -name '[0-9][0-9]-*.png' -newer e2e/run.sh -not -path "$OUT/*" -not -path '*/node_modules/*' 2>/dev/null -exec cp {} "$OUT/shots/" \; || true
+find "$OUT/maestro" -name '[0-9][0-9]-*.png' -exec cp {} "$OUT/shots/" \; 2>/dev/null || true
 
 # Evidence digest
 grep -E " (E|F) |ReactNativeJS|AndroidRuntime|FATAL|Exception|ReactNative" "$OUT/logcat-full.txt" | grep -v -E "chatty|GoogleApiManager|Finsky|GmsClient|WindowManager: Exception|hwcomposer|EGL_emulation" > "$OUT/logcat-app.txt" || true

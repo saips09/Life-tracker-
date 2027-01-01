@@ -29,6 +29,13 @@
 
 ## Features
 
+**Lift Log AI** <sub>new in 1.1</sub>
+- Tap the **sparkle** on Today or Meals and type what you ate in plain words: *"2 eggs, a cup of rice and a Starbucks grande latte"*, *"8 nuggets"*, *"2 roti with paneer curry"*
+- It splits the sentence into items, reads quantities and units (*a*, *two*, *half*, *1 1/2*, cup, tbsp, g, oz, slice, piece, Starbucks tall / grande / venti, small / medium / large) and estimates kcal, protein, carbs and fat for each
+- An editable breakdown card (change a quantity and the numbers rescale, or tap an item to edit its macros), then **Add all to Lunch** in one tap; the slot is guessed from the time of day
+- **Works offline**: a parser plus a ~300-food library (everyday foods, Indian dishes like dal, roti, paneer curry, biryani and chai, and fast food like McDonald's, Chick-fil-A, Chipotle and Starbucks) with typo-tolerant matching and your recent foods first
+- **Optional smarter AI with your own key**: Profile → Lift Log AI accepts an OpenAI or Google Gemini API key. It is stored in the device keystore (`expo-secure-store`), sent only to that provider with a strict JSON schema, and any error or offline moment falls back to the built-in estimate. (It is Lift Log's own assistant; Hark's AI can't be embedded in a standalone app.)
+
 **Today**
 - Eaten, burned and **net calories** at a glance, with a recessed progress bar against your target
 - **Macro ring** (protein / carbs / fat by calories) and a protein goal bar
@@ -53,6 +60,12 @@
 
 Everything is stored **on the device** (AsyncStorage). No account, no server, no tracking.
 
+**Motion** <sub>new in 1.1</sub> — a spring tab indicator and sliding tab panes, sheets that spring up while the app
+behind scales down, staggered list entrances and swipe-delete collapse, counting kcal totals, macro
+ring and calorie bars that draw in, press-scale and Material ripples, haptics on add, delete and
+finish, a confetti burst (gold for a personal record) when you finish a workout, and loading
+skeletons. All of it runs on the UI thread, and *reduced motion* shortens it rather than removing it.
+
 ## Screenshots
 
 | First run | Today | Streaks | Meals |
@@ -66,6 +79,25 @@ Everything is stored **on the device** (AsyncStorage). No account, no server, no
 | ![Profile](docs/screenshots/13-profile.png) | ![Dark](docs/screenshots/14-today-dark.png) | ![Dark meals](docs/screenshots/15-meals-dark.png) | |
 
 <sub>Rendered from the real app (web build via react-native-web) at 390 pt wide with headless Chromium, using the built-in demo data.</sub>
+
+## Changelog
+
+### 1.1.0 — Android polish, motion and Lift Log AI
+**Fixed on Android** (found by driving the release APK on an API 34 emulator in CI):
+- The hardware back button / back gesture left the app from anywhere: with a long-press menu open, on a workout's detail screen, and in the middle of a workout (sets you had logged were one press from being lost). Back now closes the menu or sheet, pops the pushed screen, asks before discarding a workout, and returns to Today from other tabs before leaving the app.
+- Numbers used Android's `monospace` font, which spaces commas like digits ("27 , 150"); they now use Roboto with tabular figures.
+- Text clipping and off-centre labels from Android's extra font padding: every text style now has an explicit line height and `includeFontPadding: false`.
+- Sheets were RN `Modal`s, which on Android are a separate window with their own gesture root and `KeyboardAvoidingView` guesswork under edge-to-edge (target SDK 36). Sheets now render in-app through a portal and follow the keyboard frame by frame with `react-native-keyboard-controller`; the workout's Add set / Finish bar sticks above the keyboard while you type a set.
+- The first-run screen flashed before saved data loaded; a skeleton shows until it is read.
+- Every change rewrote all data to storage at once (and twice for some settings); writes are now coalesced and flushed when the app goes to the background.
+- The workout timer re-rendered the whole session every second; it ticks on its own now. Workout history renders in a virtualized, memoized list, so hundreds of imported Hevy workouts scroll smoothly (it previously stopped at 40).
+- Android ripples on buttons, rows and chips; the long-press blur uses real blur on Android 12+ and a deeper dim below that.
+- Tabular figures, safe-area padding for the gesture bar in sheets, and larger bottom padding so content clears the floating buttons.
+
+**New:** Lift Log AI (above), the motion system (above), a finish-workout celebration with personal-record detection, and an Android emulator E2E workflow (`.github/workflows/android-e2e.yml`, Maestro flows in `e2e/`).
+
+### 1.0.0
+First native release: Today, Meals, Workouts and Profile, on-device storage, sheets and gestures, demo data, Hevy import, light and dark mode.
 
 ## Design
 
@@ -87,11 +119,11 @@ Full tokens and rules: [DESIGN.md](DESIGN.md).
 |---|---|
 | App | [Expo](https://expo.dev) SDK 58, React Native 0.88 (New Architecture), React 19 |
 | Language | TypeScript, `strict` + `noUnusedLocals` |
-| Motion & gestures | react-native-reanimated 4, react-native-gesture-handler 3, expo-blur |
+| Motion & gestures | react-native-reanimated 4 (UI-thread springs and layout animations), react-native-gesture-handler 3, react-native-keyboard-controller, expo-blur, expo-haptics |
 | Graphics | react-native-svg (macro ring, bar chart, icons) |
-| Storage | @react-native-async-storage/async-storage (data), expo-secure-store (Hevy key) |
+| Storage | @react-native-async-storage/async-storage (data), expo-secure-store (Hevy and AI keys) |
 | Tests | Jest (`jest-expo` preset) |
-| CI/CD | GitHub Actions: typecheck + tests + web bundle on every push; signed release APK on every `v*` tag |
+| CI/CD | GitHub Actions: typecheck + tests + web bundle on every push; Android emulator E2E (Maestro, API 34); signed release APK on every `v*` tag |
 
 ## Architecture
 
@@ -109,15 +141,20 @@ src/
     nutrition.ts         totals, macro split, burn estimate, health level, unit conversion
     hevy.ts              Hevy API client + mapping to the app's model
     storage.ts           AsyncStorage + SecureStore wrappers
+    foodParser.ts        Lift Log AI offline tier: split, quantities, units, sizes, fuzzy match
+    ai.ts                Lift Log AI online tier (OpenAI / Gemini, strict JSON) with offline fallback
   screens/               Today, Meals, Workouts, Profile, Session, WorkoutDetail
-  sheets/                AddFoodSheet, RoutineSheet
-  components/            ui, motion (Sheet, Stack, ActionRow), charts, StreakBar, icons
-  data/                  seed (demo data generator), foods (starter library)
+  sheets/                AddFoodSheet, RoutineSheet, AssistantSheet (Lift Log AI)
+  components/            ui, motion (Sheet, Portal, Stack, ActionRow, useBack), anim (PressScale,
+                         CountUp, Skeleton, haptics), Celebration, charts, StreakBar, icons
+  data/                  seed (demo data generator), foods (starter library), foodLibrary (~300 foods)
+e2e/                     Maestro flows + run.sh for the Android emulator workflow
 web-prototype/           archived first version (a Hark Page); not part of the app
 ```
 
 - **Single source of truth:** one `AppData` object (`meals`, `workouts`, `routines`, `settings`) in a reducer; every change is saved to AsyncStorage.
-- **Pure logic, tested:** streaks, nutrition, Hevy mapping, the reducer and the food search are plain TypeScript with Jest tests in `src/lib/__tests__/`.
+- **Pure logic, tested:** streaks, nutrition, Hevy mapping, the reducer, the food search and the Lift Log AI parser and provider clients are plain TypeScript with Jest tests in `src/lib/__tests__/`.
+- **Tested on Android:** `android-e2e.yml` builds the release APK for x86_64, boots an API 34 emulator and runs the Maestro flows in `e2e/flows` (first run, every tab, add food, long-press, swipe delete, a workout with sets and finish, Lift Log AI, dark mode, and the back button in every context), uploading logcat, screenshots and screen recordings.
 - **Dates are strings** (`YYYY-MM-DD` in the device's calendar) so streaks never drift across time zones or daylight-saving changes.
 - **Theme via context:** `useTheme()` and `makeStyles()` give every component the active palette, so dark mode is a token swap, not a second stylesheet.
 - **Native projects are generated** by `expo prebuild` (Continuous Native Generation); `android/` and `ios/` are not committed.
@@ -145,7 +182,7 @@ cd android && ./gradlew assembleRelease
 # → android/app/build/outputs/apk/release/app-release.apk
 ```
 
-Pushing a tag such as `v1.0.1` runs [`.github/workflows/android-release.yml`](.github/workflows/android-release.yml), which builds the APK and attaches it to a GitHub Release.
+Pushing a tag such as `v1.1.1` runs [`.github/workflows/android-release.yml`](.github/workflows/android-release.yml), which builds the APK and attaches it to a GitHub Release.
 
 ### Download for Android
 
@@ -154,7 +191,7 @@ Grab **[LiftLog.apk](https://github.com/saips09/Life-tracker-/releases/latest/do
 ## Roadmap
 
 Health Connect / Apple Health energy, an evening "nothing logged" reminder, a routine editor,
-barcode scanning, a home-screen widget and JSON export. See [docs/ROADMAP.md](docs/ROADMAP.md).
+barcode scanning, photo-based meal logging for Lift Log AI, a home-screen widget and JSON export. See [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Author
 
