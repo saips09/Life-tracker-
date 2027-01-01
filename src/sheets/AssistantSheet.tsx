@@ -1,5 +1,5 @@
 import { ComponentRef, useEffect, useMemo, useRef, useState } from 'react';
-import { ScrollView, Text, TextInput, View } from 'react-native';
+import { Keyboard, ScrollView, Text, TextInput, View } from 'react-native';
 import Animated, { FadeIn, FadeInDown, FadeInUp, FadeOut, LinearTransition, ReduceMotion, useReducedMotion } from 'react-native-reanimated';
 import { CountUp, haptic, PressScale, TypingDots, useListMotion } from '../components/anim';
 import { Icon } from '../components/icons';
@@ -128,6 +128,8 @@ export function AssistantSheet({ visible, onClose, day }: { visible: boolean; on
     if (!q || busy) return;
     haptic.tap();
     setText('');
+    // Drop the keyboard so the breakdown has the room to appear.
+    Keyboard.dismiss();
     const thinking: Turn = { id: newId('t'), kind: 'thinking' };
     setTurns((t) => [...t, { id: newId('u'), kind: 'user', text: q }, thinking]);
     setBusy(true);

@@ -416,7 +416,8 @@ export function ActionRow({ content, actions, onPress, onDelete, label, testID }
       friction={1.6}
       rightThreshold={48}
       overshootRight={false}
-      renderRightActions={(_p, _t, methods) => (
+      renderRightActions={(progress, _t, methods) => (
+        <SwipeAction progress={progress}>
         <PressScale
           accessibilityRole="button"
           accessibilityLabel={`Delete ${label}`}
@@ -431,11 +432,21 @@ export function ActionRow({ content, actions, onPress, onDelete, label, testID }
           <Icon name="trash" color="#fff" size={22} />
           <Text style={[type.small, { color: '#fff', fontWeight: '600' }]}>Delete</Text>
         </PressScale>
+        </SwipeAction>
       )}
     >
       {row}
     </ReanimatedSwipeable>
   );
+}
+
+/**
+ * The red Delete action sits behind the row. Keep it invisible until the row is actually
+ * swiped, so it never shows through while a row fades in or out.
+ */
+function SwipeAction({ progress, children }: { progress: SharedValue<number>; children: ReactNode }) {
+  const a = useAnimatedStyle(() => ({ opacity: progress.value > 0.01 ? 1 : 0 }));
+  return <Animated.View style={[{ flexDirection: 'row' }, a]}>{children}</Animated.View>;
 }
 
 /* ───────────────────────── Push screen with swipe-back parallax ───────────────────────── */
