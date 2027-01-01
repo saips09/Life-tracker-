@@ -68,6 +68,18 @@ skeletons. All of it runs on the UI thread, and *reduced motion* shortens it rat
 
 ## Screenshots
 
+### On Android (1.1.0)
+
+| Today | Meals | Lift Log AI breakdown |
+|---|---|---|
+| ![Today on Android](docs/screenshots/android/02-today.png) | ![Meals on Android](docs/screenshots/android/04-meals.png) | ![Lift Log AI breakdown](docs/screenshots/android/42-ai-breakdown.png) |
+| **Lift Log AI added** | **Set entry above the keyboard** | **Personal record** |
+| ![Lift Log AI added the meal](docs/screenshots/android/43-ai-added.png) | ![Live session with the number pad open](docs/screenshots/android/15-session-keyboard.png) | ![Finish-workout celebration](docs/screenshots/android/17-celebration.png) |
+
+<sub>Captured from the release APK on an API 34 Pixel 6 emulator by the Maestro E2E flows in CI (`.github/workflows/android-e2e.yml`), using the built-in demo data.</sub>
+
+### Web build (1.0)
+
 | First run | Today | Streaks | Meals |
 |---|---|---|---|
 | ![First run](docs/screenshots/01-first-run.png) | ![Today](docs/screenshots/02-today.png) | ![Streaks](docs/screenshots/03-today-streaks.png) | ![Meals](docs/screenshots/04-meals.png) |

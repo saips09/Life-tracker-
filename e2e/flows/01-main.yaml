@@ -124,9 +124,14 @@ name: Main journey
 - takeScreenshot: 17-celebration
 - tapOn:
     id: "celebration"
+# The history list was scrolled earlier, so its header may be off-screen: check the
+# summary closed and the Workouts tab is back instead.
 - extendedWaitUntil:
-    visible: "History.*"
+    notVisible:
+      id: "celebration"
     timeout: 8000
+- assertVisible:
+    id: "tab-workouts"
 - takeScreenshot: 18-finished
 # Dark mode
 - tapOn:
