@@ -4,6 +4,7 @@ import Animated, { Easing, interpolate, SharedValue, useAnimatedStyle, useShared
 import { scheduleOnRN } from 'react-native-worklets';
 import { radius, space, useTheme } from '../theme';
 import { haptic, useMotion } from './anim';
+import { useBack } from './motion';
 import { Icon } from './icons';
 
 export interface CelebrationInfo {
@@ -42,7 +43,7 @@ function Particle({ i, p, color, w, h }: { i: number; p: SharedValue<number>; co
 
 /**
  * Finish-workout celebration: a card that springs in with a ring burst and confetti
- * (gold when the session set a personal record). Tap anywhere, or wait, to dismiss.
+ * (gold when the session set a personal record). Tap anywhere or press back to dismiss.
  */
 export function Celebration({ info, onDone }: { info: CelebrationInfo; onDone: () => void }) {
   const { c, type, shadow } = useTheme();
@@ -60,8 +61,7 @@ export function Celebration({ info, onDone }: { info: CelebrationInfo; onDone: (
     card.value = m.spring(1, { damping: 11, stiffness: 180, mass: 0.8 });
     medalV.value = withDelay(m.reduce ? 0 : 140, m.spring(1, { damping: 8, stiffness: 200, mass: 0.7 }));
     burst.value = withTiming(1, { duration: m.d(1300), easing: Easing.out(Easing.quad) });
-    const t = setTimeout(close, m.reduce ? 1600 : 2600);
-    return () => clearTimeout(t);
+    // It doubles as the workout summary, so it stays until tapped (or Android back).
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -70,6 +70,8 @@ export function Celebration({ info, onDone }: { info: CelebrationInfo; onDone: (
       if (done) scheduleOnRN(onDone);
     });
   };
+
+  useBack(true, close);
 
   const scrim = useAnimatedStyle(() => ({ opacity: fade.value * Math.min(1, card.value * 1.5) }));
   const cardStyle = useAnimatedStyle(() => ({ opacity: fade.value, transform: [{ scale: interpolate(card.value, [0, 1], [0.6, 1]) }] }));
@@ -91,6 +93,7 @@ export function Celebration({ info, onDone }: { info: CelebrationInfo; onDone: (
             {info.title} · {info.sets} {info.sets === 1 ? 'set' : 'sets'} · {info.volume} · {info.minutes} min
           </Text>
           {info.prs.length ? <Text style={[type.small, { textAlign: 'center', color: c.ink }]} numberOfLines={2}>{info.prs.join(', ')}</Text> : null}
+          <Text style={[type.small, { textAlign: 'center', marginTop: space.sm }]}>Tap anywhere to continue</Text>
         </Animated.View>
       </View>
     </Pressable>

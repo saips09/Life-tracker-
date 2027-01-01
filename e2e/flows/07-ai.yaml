@@ -37,7 +37,6 @@ name: Lift Log AI adds a described meal
 - extendedWaitUntil:
     visible: "Chicken nuggets.*"
     timeout: 8000
-- hideKeyboard
 - takeScreenshot: 44-ai-nuggets
 - back
 - extendedWaitUntil:

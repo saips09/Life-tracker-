@@ -65,11 +65,7 @@ kill $REC 2>/dev/null || true
 for i in $(seq 1 12); do adb pull /sdcard/rec$i.mp4 "$OUT/video/" > /dev/null 2>&1 || break; done
 kill $LOGCAT 2>/dev/null || true
 
-# Screenshots taken by takeScreenshot land relative to the working directory.
-find . e2e e2e/flows e2e/subflows "$HOME/.maestro" -maxdepth 6 -name '[0-9][0-9]-*.png' -not -path '*/node_modules/*' -not -path './android/*' -not -path './e2e-out/*' -exec cp {} "$OUT/shots/" \; 2>/dev/null || true
-echo "--- where screenshots landed:" >> "$OUT/summary.txt"
-find "$HOME" /tmp "$PWD" -name '02-today.png' -not -path '*/node_modules/*' 2>/dev/null | head -5 >> "$OUT/summary.txt" || true
-find "$HOME" /tmp "$PWD" -name '[0-9][0-9]-*.png' -newer e2e/run.sh -not -path "$OUT/*" -not -path '*/node_modules/*' 2>/dev/null -exec cp {} "$OUT/shots/" \; || true
+# takeScreenshot files land in the Maestro test output folder.
 find "$OUT/maestro" -name '[0-9][0-9]-*.png' -exec cp {} "$OUT/shots/" \; 2>/dev/null || true
 
 # Evidence digest
