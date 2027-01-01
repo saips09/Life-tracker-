@@ -1,20 +1,23 @@
+import { addDays, daysBetween, isWeekday, LETTERS, dayOfWeek, mondayOf, rangeLabel } from './dates';
 import { DayState } from './types';
 
-// Goal windows (from the plan)
-export const LIFT_GOAL = { start: '2027-01-04', end: '2027-02-03' }; // weekdays only, 23 days
-export const LOG_STREAK_START = '2027-01-04'; // every day Mon-Sun
-export const PHASES = { maintenanceStart: '2027-01-04', cutStart: '2027-01-18' };
+export { addDays, isWeekday } from './dates';
 
-export const toISO = (d: Date) => d.toISOString().slice(0, 10);
-export const addDays = (iso: string, n: number) => {
-  const d = new Date(iso + 'T12:00:00Z');
-  d.setUTCDate(d.getUTCDate() + n);
-  return toISO(d);
-};
-export const isWeekday = (iso: string) => {
-  const dow = new Date(iso + 'T12:00:00Z').getUTCDay();
-  return dow >= 1 && dow <= 5;
-};
+/** Which days a streak cares about. */
+export type Schedule = (iso: string) => boolean;
+export const weekdaysOnly: Schedule = isWeekday;
+export const everyDay: Schedule = () => true;
+
+export interface StreakDay {
+  day: string;
+  letter: string;
+  state: DayState;
+}
+
+export interface WeekRow {
+  title: string;
+  days: StreakDay[];
+}
 
 /** State of one day for a streak bar. */
 export function dayState(day: string, today: string, hitDays: Set<string>): DayState {
@@ -24,14 +27,15 @@ export function dayState(day: string, today: string, hitDays: Set<string>): DayS
 }
 
 /**
- * Current streak: count back from today (today only counts if already hit).
- * `counts(day)` says whether a day is part of the schedule (weekday for lifting, every day for logging).
+ * Current streak: count back from today (today only counts if already hit, so an
+ * unlogged today never breaks the streak). Days outside the schedule are skipped,
+ * so weekends never break a weekday lifting streak.
  */
 export function currentStreak(
   today: string,
   start: string,
   hitDays: Set<string>,
-  counts: (iso: string) => boolean,
+  counts: Schedule,
 ): number {
   let streak = 0;
   let day = hitDays.has(today) ? today : addDays(today, -1);
@@ -45,5 +49,39 @@ export function currentStreak(
   return streak;
 }
 
-// TODO(Sai): write weeksFor(start, end, counts) that returns rows of {title, days: {day, letter, state}[]}
-// for the streak bars. See CHECKLIST.md step 5.
+/** Longest run of scheduled days hit between start and end (inclusive). */
+export function bestStreak(start: string, end: string, hitDays: Set<string>, counts: Schedule): number {
+  let best = 0;
+  let run = 0;
+  for (const d of daysBetween(start, end)) {
+    if (!counts(d)) continue;
+    run = hitDays.has(d) ? run + 1 : 0;
+    best = Math.max(best, run);
+  }
+  return best;
+}
+
+/**
+ * Rows for the streak bars: one row per Monday-based week between start and end,
+ * with a pill for every scheduled day. Weeks with no scheduled days are dropped.
+ */
+export function weeksFor(
+  start: string,
+  end: string,
+  counts: Schedule,
+  hitDays: Set<string>,
+  today: string,
+): WeekRow[] {
+  if (end < start) return [];
+  const rows: WeekRow[] = [];
+  for (let monday = mondayOf(start); monday <= end; monday = addDays(monday, 7)) {
+    const days: StreakDay[] = [];
+    for (let i = 0; i < 7; i++) {
+      const day = addDays(monday, i);
+      if (day < start || day > end || !counts(day)) continue;
+      days.push({ day, letter: LETTERS[dayOfWeek(day)], state: dayState(day, today, hitDays) });
+    }
+    if (days.length) rows.push({ title: rangeLabel(days[0].day, days[days.length - 1].day), days });
+  }
+  return rows;
+}

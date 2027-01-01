@@ -39,3 +39,11 @@ yarn-error.*
 # generated native folders
 /ios
 /android
+
+# test output
+coverage/
+
+# never commit personal exports or keys
+hevy_workouts*.json
+*.apk
+*.aab
