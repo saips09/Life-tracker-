@@ -1,7 +1,11 @@
-import { useEffect, useMemo, useState } from 'react';
-import { Alert, Platform, Pressable, ScrollView, Text, View } from 'react-native';
+import { memo, useEffect, useMemo, useState } from 'react';
+import { Alert, Platform, ScrollView, Text, View } from 'react-native';
+import { KeyboardStickyView } from 'react-native-keyboard-controller';
+import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { haptic, PressScale, useListMotion } from '../components/anim';
 import { Icon } from '../components/icons';
+import { useBack } from '../components/motion';
 import { Field, IconButton, Row } from '../components/ui';
 import { fromUnit, toUnit } from '../lib/nutrition';
 import { WorkoutExercise, WorkoutSet } from '../lib/types';
@@ -17,6 +21,23 @@ const clock = (ms: number) => {
   return (h ? `${h}:${String(m).padStart(2, '0')}` : String(m)) + ':' + String(s).padStart(2, '0');
 };
 
+/** The running clock ticks on its own, so the rest of the session does not re-render every second. */
+const Timer = memo(function Timer({ startedAt }: { startedAt: number }) {
+  const s = useStyles();
+  const { c, type } = useTheme();
+  const [now, setNow] = useState(Date.now());
+  useEffect(() => {
+    const t = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(t);
+  }, []);
+  return (
+    <View style={s.timer} accessibilityLabel={`Elapsed ${clock(now - startedAt)}`}>
+      <Icon name="timer" color={c.ink} size={20} />
+      <Text style={[type.strong, { fontVariant: ['tabular-nums'], minWidth: 44 }]}>{clock(now - startedAt)}</Text>
+    </View>
+  );
+});
+
 /**
  * Active workout. Full screen with the tab bar hidden; the only actions are the ones a
  * workout needs: a running timer, Add set for the selected exercise, and Finish.
@@ -30,12 +51,7 @@ export function SessionScreen({ draft, onFinish, onDiscard }: { draft: SessionDr
   const [exercises, setExercises] = useState<WorkoutExercise[]>(draft.exercises);
   const [sel, setSel] = useState(0);
   const [inputs, setInputs] = useState<Record<string, { w: string; r: string }>>({});
-  const [now, setNow] = useState(Date.now());
-
-  useEffect(() => {
-    const t = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(t);
-  }, []);
+  const lm = useListMotion();
 
   /** Last logged sets per exercise, for "last time" hints and one-tap repeat. */
   const previous = useMemo(() => {
@@ -53,7 +69,8 @@ export function SessionScreen({ draft, onFinish, onDiscard }: { draft: SessionDr
     const fallback = current.sets[current.sets.length - 1] ?? previous[current.name]?.[current.sets.length] ?? previous[current.name]?.[0];
     const weightLb = v.w !== '' ? fromUnit(Number(v.w), units) : fallback?.weightLb ?? 0;
     const reps = v.r !== '' ? Math.round(Number(v.r)) : fallback?.reps ?? 0;
-    if (!Number.isFinite(weightLb) || weightLb < 0 || !(reps > 0 && reps <= 100)) return;
+    if (!Number.isFinite(weightLb) || weightLb < 0 || !(reps > 0 && reps <= 100)) return haptic.warn();
+    haptic.add();
     setExercises(exercises.map((e, i) => (i === sel ? { ...e, sets: [...e.sets, { weightLb: Math.round(weightLb * 10) / 10, reps }] } : e)));
   };
 
@@ -61,11 +78,15 @@ export function SessionScreen({ draft, onFinish, onDiscard }: { draft: SessionDr
 
   const discard = () => {
     if (sets === 0 || Platform.OS === 'web') return onDiscard();
+    haptic.warn();
     Alert.alert('Discard workout?', `${sets} logged sets will be lost.`, [
       { text: 'Keep going', style: 'cancel' },
       { text: 'Discard', style: 'destructive', onPress: onDiscard },
     ]);
   };
+
+  // Android back asks before throwing a workout away, instead of leaving the app.
+  useBack(true, discard);
 
   const fmt = (lb: number) => String(Math.round(toUnit(lb, units) * 10) / 10);
 
@@ -86,7 +107,7 @@ export function SessionScreen({ draft, onFinish, onDiscard }: { draft: SessionDr
           const v = inputs[e.name] ?? { w: '', r: '' };
           const last = previous[e.name];
           return (
-            <Pressable key={e.name} accessibilityRole="button" accessibilityState={{ selected: on }} onPress={() => setSel(i)} style={[s.ex, on && s.exOn]}>
+            <PressScale key={e.name} accessibilityRole="button" accessibilityState={{ selected: on }} onPress={() => { if (!on) haptic.tap(); setSel(i); }} scaleTo={on ? 1 : 0.98} ripple={false} style={[s.ex, on && s.exOn]}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
                 <View style={[s.num, e.sets.length > 0 && { backgroundColor: c.good }]}>
                   {e.sets.length > 0 ? <Icon name="check" color="#fff" size={16} /> : <Text style={[type.small, { color: c.ink }]}>{i + 1}</Text>}
@@ -95,13 +116,13 @@ export function SessionScreen({ draft, onFinish, onDiscard }: { draft: SessionDr
                 <Text style={type.small}>{e.sets.length} sets</Text>
               </View>
               {e.sets.map((st, j) => (
-                <View key={j} style={s.setRow}>
+                <Animated.View key={j} entering={lm.entering(0)} exiting={lm.exiting} layout={lm.layout} style={s.setRow}>
                   <Text style={[type.small, { width: 56 }]}>Set {j + 1}</Text>
                   <Text style={[type.body, { flex: 1, fontVariant: ['tabular-nums'] }]}>
                     {fmt(st.weightLb)} {units} × {st.reps}
                   </Text>
                   {on && <IconButton icon="close" label={`Remove set ${j + 1}`} onPress={() => removeSet(i, j)} />}
-                </View>
+                </Animated.View>
               ))}
               {on && (
                 <View style={{ marginTop: space.md }}>
@@ -111,29 +132,35 @@ export function SessionScreen({ draft, onFinish, onDiscard }: { draft: SessionDr
                     </Text>
                   ) : null}
                   <Row>
-                    <Field label="Weight" suffix={units} keyboardType="numeric" value={v.w} placeholder={last ? fmt(last[0].weightLb) : '0'} onChangeText={(w) => setInputs({ ...inputs, [e.name]: { ...v, w } })} style={{ marginBottom: 0 }} />
-                    <Field label="Reps" keyboardType="numeric" value={v.r} placeholder={last ? String(last[0].reps) : '8'} onChangeText={(r) => setInputs({ ...inputs, [e.name]: { ...v, r } })} style={{ marginBottom: 0 }} />
+                    <Field testID="set-weight" label="Weight" suffix={units} keyboardType="numeric" value={v.w} placeholder={last ? fmt(last[0].weightLb) : '0'} onChangeText={(w) => setInputs({ ...inputs, [e.name]: { ...v, w } })} style={{ marginBottom: 0 }} />
+                    <Field testID="set-reps" label="Reps" keyboardType="numeric" value={v.r} placeholder={last ? String(last[0].reps) : '8'} onChangeText={(r) => setInputs({ ...inputs, [e.name]: { ...v, r } })} style={{ marginBottom: 0 }} />
                   </Row>
                 </View>
               )}
-            </Pressable>
+            </PressScale>
           );
         })}
       </ScrollView>
 
-      <View style={[s.bar, { bottom: Math.max(insets.bottom, space.md) + space.sm }]}>
-        <View style={s.timer} accessibilityLabel={`Elapsed ${clock(now - draft.startedAt)}`}>
-          <Icon name="timer" color={c.ink} size={20} />
-          <Text style={[type.strong, { fontVariant: ['tabular-nums'] }]}>{clock(now - draft.startedAt)}</Text>
+      <KeyboardStickyView offset={{ closed: 0, opened: Math.max(insets.bottom, space.md) }} style={[s.barHost, { bottom: Math.max(insets.bottom, space.md) + space.sm }]}>
+        <View style={s.bar}>
+          <Timer startedAt={draft.startedAt} />
+          <PressScale testID="add-set" accessibilityRole="button" accessibilityLabel={current ? `Add set to ${current.name}` : 'Add set'} onPress={addSet} scaleTo={0.95} style={s.addSet}>
+            <Icon name="plus" color={c.ink} size={20} />
+            <Text style={type.strong}>Add set</Text>
+          </PressScale>
+          <PressScale
+            testID="finish"
+            accessibilityRole="button"
+            onPress={() => onFinish(exercises.filter((e) => e.sets.length))}
+            scaleTo={0.94}
+            ripple="rgba(255,255,255,0.25)"
+            style={s.finish}
+          >
+            <Text style={[type.strong, { color: c.onInk }]}>Finish</Text>
+          </PressScale>
         </View>
-        <Pressable accessibilityRole="button" accessibilityLabel={current ? `Add set to ${current.name}` : 'Add set'} onPress={addSet} style={({ pressed }) => [s.addSet, pressed && { opacity: 0.7 }]}>
-          <Icon name="plus" color={c.ink} size={20} />
-          <Text style={type.strong}>Add set</Text>
-        </Pressable>
-        <Pressable accessibilityRole="button" onPress={() => onFinish(exercises.filter((e) => e.sets.length))} style={({ pressed }) => [s.finish, pressed && { opacity: 0.8 }]}>
-          <Text style={[type.strong, { color: c.onInk }]}>Finish</Text>
-        </Pressable>
-      </View>
+      </KeyboardStickyView>
     </View>
   );
 }
@@ -145,8 +172,9 @@ const useStyles = makeStyles(({ c, shadow }) => ({
   exOn: { backgroundColor: c.card, boxShadow: shadow.md },
   num: { width: 28, height: 28, borderRadius: 14, backgroundColor: c.recess, alignItems: 'center', justifyContent: 'center', boxShadow: shadow.inset },
   setRow: { flexDirection: 'row', alignItems: 'center', minHeight: TAP, marginLeft: 40 },
-  bar: { position: 'absolute', left: space.lg, right: space.lg, flexDirection: 'row', alignItems: 'center', gap: space.sm, padding: space.sm, borderRadius: radius.pill, backgroundColor: c.card, boxShadow: shadow.lg },
+  barHost: { position: 'absolute', left: space.lg, right: space.lg },
+  bar: { flexDirection: 'row', alignItems: 'center', gap: space.sm, padding: space.sm, borderRadius: radius.pill, backgroundColor: c.card, boxShadow: shadow.lg },
   timer: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: space.md, minHeight: 52 },
-  addSet: { flex: 1, minHeight: 52, borderRadius: radius.pill, backgroundColor: c.section, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, boxShadow: shadow.inset },
-  finish: { minHeight: 52, paddingHorizontal: space.xl, borderRadius: radius.pill, backgroundColor: c.ink, alignItems: 'center', justifyContent: 'center', boxShadow: shadow.sm },
+  addSet: { flex: 1, overflow: 'hidden', minHeight: 52, borderRadius: radius.pill, backgroundColor: c.section, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, boxShadow: shadow.inset },
+  finish: { overflow: 'hidden', minHeight: 52, paddingHorizontal: space.xl, borderRadius: radius.pill, backgroundColor: c.ink, alignItems: 'center', justifyContent: 'center', boxShadow: shadow.sm },
 }));

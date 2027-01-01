@@ -1,9 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
+import Animated from 'react-native-reanimated';
+import { haptic, PressScale, useListMotion } from '../components/anim';
 import { EmptyState } from '../components/EmptyState';
 import { Icon, IconName } from '../components/icons';
 import { Sheet } from '../components/motion';
 import { Chip, Field, PillButton, Row, Segmented } from '../components/ui';
+import { LIBRARY } from '../data/foodLibrary';
 import { FoodTemplate, FOODS, matchFoods, SEARCH_SUGGESTIONS } from '../data/foods';
 import { healthOf } from '../lib/nutrition';
 import { Meal, Slot, SLOTS } from '../lib/types';
@@ -12,6 +15,19 @@ import { makeStyles, radius, space, TAP, useTheme } from '../theme';
 import { healthColor } from './health';
 
 export const slotIcon: Record<Slot, IconName> = { Breakfast: 'breakfast', Lunch: 'lunch', Dinner: 'dinner', Snack: 'snack' };
+
+/** The curated starter foods first, then the rest of Lift Log AI's library (about 300). */
+const ALL_FOODS: FoodTemplate[] = [
+  ...FOODS,
+  ...LIBRARY.filter((f) => !FOODS.some((x) => x.name.toLowerCase() === f.name.toLowerCase())).map((f) => ({
+    name: f.amount === 1 && (f.unit === 'piece' || f.unit === 'serving') ? f.name : `${f.name} (${f.amount} ${f.unit})`,
+    kcal: f.kcal,
+    protein: f.protein,
+    carbs: f.carbs,
+    fat: f.fat,
+    slot: f.slot,
+  })),
+];
 
 export const slotForNow = (): Slot => {
   const h = new Date().getHours();
@@ -49,6 +65,7 @@ export function AddFoodSheet({ visible, onClose, day, edit, template }: Props) {
   const [carbs, setCarbs] = useState('');
   const [fat, setFat] = useState('');
   const [error, setError] = useState('');
+  const lm = useListMotion();
 
   const fill = (f: FoodTemplate) => {
     setName(f.name);
@@ -95,10 +112,14 @@ export function AddFoodSheet({ visible, onClose, day, edit, template }: Props) {
   }, [data.meals]);
 
   const recentHits = matchFoods(recent, query);
-  const libHits = matchFoods(FOODS.filter((f) => !recent.some((r) => r.name.toLowerCase() === f.name.toLowerCase())), query);
+  const libHits = useMemo(() => {
+    const pool = (query.trim() ? ALL_FOODS : FOODS).filter((f) => !recent.some((r) => r.name.toLowerCase() === f.name.toLowerCase()));
+    return matchFoods(pool, query).slice(0, 40);
+  }, [query, recent]);
   const noResults = query.trim() !== '' && recentHits.length + libHits.length === 0;
 
   const choose = (f: FoodTemplate) => {
+    haptic.tap();
     setPicked(f.name);
     fill(f);
     setStep('edit');
@@ -130,15 +151,17 @@ export function AddFoodSheet({ visible, onClose, day, edit, template }: Props) {
       carbsGrams: cb,
       fatGrams: f,
     };
+    haptic.add();
     dispatch(edit ? { type: 'updateMeal', meal } : { type: 'addMeal', meal });
     onClose();
   };
 
-  const row = (f: FoodTemplate) => {
+  const row = (f: FoodTemplate, i: number) => {
     const on = picked === f.name;
     const h = healthOf({ name: f.name, kcal: f.kcal, proteinGrams: f.protein, carbsGrams: f.carbs, fatGrams: f.fat });
     return (
-      <Pressable key={f.name} accessibilityRole="button" accessibilityState={{ selected: on }} onPress={() => choose(f)} style={({ pressed }) => [s.item, on && s.itemOn, pressed && { opacity: 0.7 }]}>
+      <Animated.View key={f.name} entering={lm.entering(i)} layout={lm.layout}>
+      <PressScale accessibilityRole="button" accessibilityLabel={`${f.name}, ${f.kcal} kcal`} accessibilityState={{ selected: on }} onPress={() => choose(f)} scaleTo={0.98} style={[s.item, on && s.itemOn]}>
         <View style={[s.dot, { backgroundColor: healthColor(c)[h] }]} />
         <View style={{ flex: 1 }}>
           <Text style={type.body} numberOfLines={1}>{f.name}</Text>
@@ -147,7 +170,8 @@ export function AddFoodSheet({ visible, onClose, day, edit, template }: Props) {
           </Text>
         </View>
         {on ? <Icon name="check" color={c.good} size={22} /> : <Icon name="plus" color={c.ink50} size={20} />}
-      </Pressable>
+      </PressScale>
+      </Animated.View>
     );
   };
 
@@ -160,7 +184,8 @@ export function AddFoodSheet({ visible, onClose, day, edit, template }: Props) {
       onConfirm={isEdit ? save : undefined}
       confirmDisabled={isEdit && !kcal}
       leading={isEdit && !edit && !template ? { icon: 'back', label: 'Back to search', onPress: () => setStep('pick') } : undefined}
-      search={isEdit ? undefined : { value: query, onChange: setQuery, placeholder: 'Search foods' }}
+      search={isEdit ? undefined : { value: query, onChange: setQuery, placeholder: 'Search foods', testID: 'food-search' }}
+      testID="add-food-sheet"
     >
       {!isEdit ? (
         <ScrollView style={s.body} contentContainerStyle={{ paddingBottom: space.lg }} keyboardShouldPersistTaps="handled">
@@ -179,15 +204,15 @@ export function AddFoodSheet({ visible, onClose, day, edit, template }: Props) {
           ) : (
             <>
               {query.trim() !== '' && (
-                <Pressable accessibilityRole="button" onPress={custom} style={({ pressed }) => [s.item, pressed && { opacity: 0.7 }]}>
+                <PressScale accessibilityRole="button" onPress={custom} scaleTo={0.98} style={s.item}>
                   <Icon name="edit" color={c.ink} size={20} />
                   <Text style={[type.body, { flex: 1 }]}>Create “{query.trim()}”</Text>
-                </Pressable>
+                </PressScale>
               )}
               {recentHits.length > 0 && <Text style={[type.section, s.group]}>Recent</Text>}
-              {recentHits.map(row)}
+              {recentHits.map((f, i) => row(f, i))}
               {libHits.length > 0 && <Text style={[type.section, s.group]}>Foods</Text>}
-              {libHits.map(row)}
+              {libHits.map((f, i) => row(f, recentHits.length + i))}
             </>
           )}
         </ScrollView>
@@ -205,7 +230,7 @@ export function AddFoodSheet({ visible, onClose, day, edit, template }: Props) {
             <Field label="Fat" suffix="g" value={fat} onChangeText={setFat} keyboardType="numeric" placeholder="0" />
           </Row>
           {error ? <Text style={[type.caption, { color: c.bad, marginBottom: space.md }]}>{error}</Text> : null}
-          <PillButton label={edit ? 'Save changes' : `Add to ${slot}`} onPress={save} disabled={!kcal} />
+          <PillButton testID="food-save" label={edit ? 'Save changes' : `Add to ${slot}`} onPress={save} disabled={!kcal} />
         </ScrollView>
       )}
     </Sheet>
@@ -215,7 +240,7 @@ export function AddFoodSheet({ visible, onClose, day, edit, template }: Props) {
 const useStyles = makeStyles(({ c, shadow }) => ({
   body: { paddingHorizontal: space.lg },
   group: { marginTop: space.lg, marginBottom: space.sm, marginLeft: space.xs },
-  item: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 60, paddingHorizontal: space.md, borderRadius: radius.chip, backgroundColor: c.card, marginBottom: space.sm, boxShadow: shadow.sm },
+  item: { overflow: 'hidden', flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 60, paddingHorizontal: space.md, borderRadius: radius.chip, backgroundColor: c.card, marginBottom: space.sm, boxShadow: shadow.sm },
   itemOn: { boxShadow: shadow.md },
   dot: { width: 12, height: 12, borderRadius: 6 },
   suggestions: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm, justifyContent: 'center', marginBottom: space.sm },

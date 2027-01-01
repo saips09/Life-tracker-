@@ -7,11 +7,14 @@ name: Back during a workout asks before discarding
 - tapOn:
     id: "plus"
 - tapOn: "Legs"
-- tapOn: "Start Legs"
+- tapOn:
+    id: "start-routine"
 - extendedWaitUntil:
-    visible: "Add set"
+    visible:
+      id: "add-set"
     timeout: 5000
-- tapOn: "Add set to .*"
+- tapOn:
+    id: "add-set"
 - back
 - extendedWaitUntil:
     visible: "Discard workout\\?"

@@ -15,6 +15,8 @@ export interface UI {
   startSession: (draft: SessionDraft) => void;
   openWorkout: (id: string) => void;
   loadDemo: () => void;
+  /** Opens Lift Log AI. */
+  openAssistant: () => void;
 }
 
 export const UICtx = createContext<UI | null>(null);

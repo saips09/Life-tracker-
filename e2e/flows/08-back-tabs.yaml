@@ -1,0 +1,13 @@
+appId: com.saips09.liftlog
+name: Back from another tab returns to Today
+---
+- runFlow: ../subflows/demo.yaml
+- tapOn:
+    id: "tab-workouts"
+- extendedWaitUntil:
+    visible: "History.*"
+    timeout: 5000
+- back
+- extendedWaitUntil:
+    visible: "Net calories"
+    timeout: 5000

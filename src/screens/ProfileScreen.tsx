@@ -3,7 +3,8 @@ import { Alert, Platform, Text, View } from 'react-native';
 import { Screen } from '../components/Screen';
 import { Card, Field, PillButton, Row, Section, Segmented } from '../components/ui';
 import { fetchHevyWorkouts } from '../lib/hevy';
-import { getHevyKey, setHevyKey } from '../lib/storage';
+import { AIProvider, DEFAULT_MODEL, estimate } from '../lib/ai';
+import { getAIKey, getHevyKey, setAIKey, setHevyKey } from '../lib/storage';
 import { Appearance, Settings, Units } from '../lib/types';
 import { emptyData } from '../data/seed';
 import { useStore } from '../state/store';
@@ -19,7 +20,7 @@ function NumberSetting({ label, suffix, value, onSave, min, max }: { label: stri
     if (Number.isFinite(n) && n >= min && n <= max) onSave(n);
     else setText(String(value));
   };
-  return <Field label={label} suffix={suffix} value={text} onChangeText={setText} onEndEditing={commit} onBlur={commit} keyboardType="numeric" />;
+  return <Field label={label} suffix={suffix} value={text} onChangeText={setText} onEndEditing={commit} keyboardType="numeric" />;
 }
 
 const confirm = (title: string, body: string, yes: () => void) => {
@@ -68,6 +69,40 @@ export function ProfileScreen() {
     setStatus('Hevy key removed from this device.');
   };
 
+  /* Lift Log AI: the user's own OpenAI or Gemini key, kept in secure storage. */
+  const [aiChoice, setAiChoice] = useState<'off' | AIProvider>(s.aiProvider ?? 'off');
+  const [aiHasKey, setAiHasKey] = useState(false);
+  const [aiKeyText, setAiKeyText] = useState('');
+  const [aiModel, setAiModel] = useState(s.aiModel ?? '');
+  const [aiStatus, setAiStatus] = useState('');
+  const [aiBusy, setAiBusy] = useState(false);
+  useEffect(() => {
+    getAIKey().then((k) => setAiHasKey(!!k));
+  }, []);
+  const providerName = (p: AIProvider) => (p === 'openai' ? 'OpenAI' : 'Google Gemini');
+  const saveAI = async () => {
+    if (aiChoice === 'off') return;
+    const key = aiKeyText.trim();
+    if (!key) return;
+    setAiBusy(true);
+    setAiStatus(`Checking the key with ${providerName(aiChoice)}…`);
+    const r = await estimate('1 apple', { ai: { provider: aiChoice, key, model: aiModel } });
+    setAiBusy(false);
+    if (r.source !== aiChoice) return setAiStatus(r.note ?? 'That key did not work.');
+    await setAIKey(key);
+    setAiHasKey(true);
+    setAiKeyText('');
+    set({ aiProvider: aiChoice, aiModel: aiModel.trim() || undefined });
+    setAiStatus(`Connected. Lift Log AI now asks ${providerName(aiChoice)} first.`);
+  };
+  const removeAI = async () => {
+    await setAIKey(null);
+    setAiHasKey(false);
+    setAiChoice('off');
+    set({ aiProvider: undefined, aiModel: undefined });
+    setAiStatus('AI key removed. Lift Log AI works offline.');
+  };
+
   const demoCount = data.meals.filter((m) => m.id.startsWith('demo-')).length + data.workouts.filter((w) => w.source === 'demo').length;
 
   return (
@@ -88,6 +123,31 @@ export function ProfileScreen() {
           </Row>
           <NumberSetting label="Resting burn" suffix="kcal" value={s.restingKcal} min={800} max={5000} onSave={(restingKcal) => set({ restingKcal })} />
           <Text style={type.small}>Burned = resting burn + about 5 kcal per minute of lifting.</Text>
+        </Card>
+      </Section>
+
+      <Section label="Lift Log AI">
+        <Card>
+          <Text style={[type.caption, { marginBottom: space.lg }]}>
+            {aiHasKey && s.aiProvider
+              ? `Using your ${providerName(s.aiProvider)} key (${s.aiModel || DEFAULT_MODEL[s.aiProvider]}). If it fails or you are offline, the built-in estimate takes over.`
+              : 'Works offline with a 300-food library. For smarter estimates, paste your own OpenAI or Google Gemini API key. It stays in this device’s secure storage and is only sent to that provider.'}
+          </Text>
+          {aiHasKey ? (
+            <PillButton label="Remove AI key" tone="quiet" icon="trash" onPress={removeAI} />
+          ) : (
+            <>
+              <Segmented<'off' | AIProvider> options={['off', 'openai', 'gemini']} value={aiChoice} onChange={setAiChoice} labels={{ off: 'Offline', openai: 'OpenAI', gemini: 'Gemini' }} />
+              {aiChoice !== 'off' && (
+                <View style={{ marginTop: space.lg }}>
+                  <Field label={`${providerName(aiChoice)} API key`} value={aiKeyText} onChangeText={setAiKeyText} secureTextEntry autoCapitalize="none" autoCorrect={false} placeholder={aiChoice === 'openai' ? 'sk-…' : 'AIza…'} />
+                  <Field label="Model (optional)" value={aiModel} onChangeText={setAiModel} autoCapitalize="none" autoCorrect={false} placeholder={DEFAULT_MODEL[aiChoice]} />
+                  <PillButton label={aiBusy ? 'Checking…' : 'Save key'} icon="key" onPress={saveAI} disabled={aiBusy || !aiKeyText.trim()} />
+                </View>
+              )}
+            </>
+          )}
+          {aiStatus ? <Text style={[type.caption, { marginTop: space.md, color: c.ink }]}>{aiStatus}</Text> : null}
         </Card>
       </Section>
 

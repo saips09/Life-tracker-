@@ -5,6 +5,7 @@ import { AppData } from './types';
 
 const DATA_KEY = 'liftlog.data.v1';
 const HEVY_KEY = 'liftlog.hevyApiKey';
+const AI_KEY = 'liftlog.aiApiKey';
 
 export async function loadData(): Promise<AppData | null> {
   const raw = await AsyncStorage.getItem(DATA_KEY);
@@ -36,4 +37,21 @@ export async function setHevyKey(key: string | null): Promise<void> {
   }
   if (key) await SecureStore.setItemAsync(HEVY_KEY, key);
   else await SecureStore.deleteItemAsync(HEVY_KEY);
+}
+
+// Lift Log AI: the user's own OpenAI or Gemini key, same rules as the Hevy key.
+let webAiKey: string | null = null;
+
+export async function getAIKey(): Promise<string | null> {
+  if (Platform.OS === 'web') return webAiKey;
+  return SecureStore.getItemAsync(AI_KEY);
+}
+
+export async function setAIKey(key: string | null): Promise<void> {
+  if (Platform.OS === 'web') {
+    webAiKey = key;
+    return;
+  }
+  if (key) await SecureStore.setItemAsync(AI_KEY, key);
+  else await SecureStore.deleteItemAsync(AI_KEY);
 }

@@ -13,6 +13,6 @@ name: Back pops a workout detail screen
 - takeScreenshot: 30-detail
 - back
 - extendedWaitUntil:
-    visible: "History"
+    visible: "History.*"
     timeout: 5000
 - assertNotVisible: "Repeat this workout"

@@ -12,6 +12,7 @@ name: Main journey
 - extendedWaitUntil:
     visible: "Net calories"
     timeout: 10000
+- waitForAnimationToEnd
 - takeScreenshot: 02-today
 - scroll
 - takeScreenshot: 03-today-scrolled
@@ -21,26 +22,33 @@ name: Main journey
 - extendedWaitUntil:
     visible: "Quick add"
     timeout: 5000
+- waitForAnimationToEnd
 - takeScreenshot: 04-meals
 # Add food sheet
 - tapOn:
     id: "plus"
 - extendedWaitUntil:
-    visible: "Search foods"
+    visible:
+      id: "food-search"
     timeout: 5000
 - takeScreenshot: 05-add-food-sheet
-- tapOn: "Search foods"
+- tapOn:
+    id: "food-search"
 - inputText: "apple"
 - takeScreenshot: 06-search-keyboard
-- tapOn: "Apple"
+- tapOn: "Apple, 95 kcal"
 - extendedWaitUntil:
-    visible: "Add to .*"
+    visible:
+      id: "food-save"
     timeout: 5000
 - takeScreenshot: 07-confirm-step
-- tapOn: "Add to .*"
+- tapOn:
+    id: "food-save"
 - extendedWaitUntil:
-    notVisible: "Add to .*"
+    notVisible:
+      id: "food-save"
     timeout: 5000
+- waitForAnimationToEnd
 - takeScreenshot: 08-meal-added
 # Long-press quick actions
 - longPressOn:
@@ -62,14 +70,16 @@ name: Main journey
     direction: LEFT
     duration: 400
 - takeScreenshot: 10-swipe-revealed
-- tapOn: "Delete"
+- tapOn: "Delete Apple, 95 kcal"
+- waitForAnimationToEnd
 - takeScreenshot: 11-after-delete
 # Workouts tab
 - tapOn:
     id: "tab-workouts"
 - extendedWaitUntil:
-    visible: "History"
+    visible: "History.*"
     timeout: 5000
+- waitForAnimationToEnd
 - takeScreenshot: 12-workouts
 - scroll
 - scroll
@@ -81,30 +91,52 @@ name: Main journey
     visible: "Start workout"
     timeout: 5000
 - tapOn: "Legs"
-- tapOn: "Start Legs"
+- tapOn:
+    id: "start-routine"
 - extendedWaitUntil:
-    visible: "Add set"
+    visible:
+      id: "add-set"
     timeout: 5000
 - takeScreenshot: 14-session
-- tapOn: "Add set to .*"
-- tapOn: "Add set to .*"
+- tapOn:
+    id: "set-weight"
+- inputText: "405"
+- tapOn:
+    id: "set-reps"
+- inputText: "5"
+- takeScreenshot: 15-session-keyboard
+- tapOn:
+    id: "add-set"
+- tapOn:
+    id: "add-set"
 - extendedWaitUntil:
     visible: "Set 2"
     timeout: 5000
-- takeScreenshot: 15-session-sets
-- tapOn: "Finish"
+- hideKeyboard
+- takeScreenshot: 16-session-sets
+- tapOn:
+    id: "finish"
 - extendedWaitUntil:
-    visible: "History"
+    visible: "New personal record!|Workout saved"
+    timeout: 5000
+- takeScreenshot: 17-celebration
+- tapOn:
+    id: "celebration"
+- extendedWaitUntil:
+    visible: "History.*"
     timeout: 8000
-- takeScreenshot: 16-finished
+- takeScreenshot: 18-finished
 # Dark mode
 - tapOn:
     id: "tab-profile"
 - tapOn: "Dark"
-- takeScreenshot: 17-profile-dark
+- waitForAnimationToEnd
+- takeScreenshot: 19-profile-dark
 - tapOn:
     id: "tab-today"
-- takeScreenshot: 18-today-dark
+- waitForAnimationToEnd
+- takeScreenshot: 20-today-dark
 - tapOn:
     id: "tab-meals"
-- takeScreenshot: 19-meals-dark
+- waitForAnimationToEnd
+- takeScreenshot: 21-meals-dark

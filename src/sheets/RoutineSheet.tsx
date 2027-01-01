@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
+import Animated from 'react-native-reanimated';
+import { haptic, PressScale, useListMotion } from '../components/anim';
 import { EmptyState } from '../components/EmptyState';
 import { Icon } from '../components/icons';
 import { Sheet } from '../components/motion';
@@ -16,6 +18,7 @@ export function RoutineSheet({ visible, onClose, onStart }: { visible: boolean; 
   const { data } = useStore();
   const [query, setQuery] = useState('');
   const [picked, setPicked] = useState<string | null>(null);
+  const lm = useListMotion();
 
   useEffect(() => {
     if (visible) {
@@ -51,17 +54,21 @@ export function RoutineSheet({ visible, onClose, onStart }: { visible: boolean; 
             <PillButton label="Clear search" tone="quiet" onPress={() => setQuery('')} />
           </EmptyState>
         ) : (
-          hits.map((r) => {
+          hits.map((r, i) => {
             const on = r.id === picked;
             const when = last(r);
             return (
-              <Pressable
-                key={r.id}
+              <Animated.View key={r.id} entering={lm.entering(i)} layout={lm.layout}>
+              <PressScale
                 accessibilityRole="radio"
                 accessibilityState={{ checked: on }}
-                onPress={() => setPicked(r.id)}
+                onPress={() => {
+                  haptic.tap();
+                  setPicked(r.id);
+                }}
                 onLongPress={() => onStart(r)}
-                style={({ pressed }) => [s.item, on && s.itemOn, pressed && { opacity: 0.75 }]}
+                scaleTo={0.98}
+                style={[s.item, on && s.itemOn]}
               >
                 <View style={[s.badge, on && { backgroundColor: c.ink }]}>
                   <Icon name="workouts" color={on ? c.onInk : c.ink} size={22} />
@@ -73,14 +80,15 @@ export function RoutineSheet({ visible, onClose, onStart }: { visible: boolean; 
                   </Text>
                 </View>
                 <View style={[s.radio, on && { backgroundColor: c.good, borderColor: c.good }]}>{on ? <Icon name="check" color="#fff" size={16} /> : null}</View>
-              </Pressable>
+              </PressScale>
+              </Animated.View>
             );
           })
         )}
         {chosen ? (
-          <View style={{ marginTop: space.md }}>
-            <PillButton label={`Start ${chosen.name}`} onPress={() => onStart(chosen)} />
-          </View>
+          <Animated.View entering={lm.entering(0)} style={{ marginTop: space.md }}>
+            <PillButton testID="start-routine" label={`Start ${chosen.name}`} onPress={() => onStart(chosen)} />
+          </Animated.View>
         ) : null}
       </ScrollView>
     </Sheet>
@@ -88,7 +96,7 @@ export function RoutineSheet({ visible, onClose, onStart }: { visible: boolean; 
 }
 
 const useStyles = makeStyles(({ c, shadow }) => ({
-  item: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 72, paddingHorizontal: space.md, borderRadius: radius.chip + 2, backgroundColor: c.card, marginBottom: space.sm, boxShadow: shadow.sm },
+  item: { overflow: 'hidden', flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 72, paddingHorizontal: space.md, borderRadius: radius.chip + 2, backgroundColor: c.card, marginBottom: space.sm, boxShadow: shadow.sm },
   itemOn: { boxShadow: shadow.md },
   badge: { width: 44, height: 44, borderRadius: 22, backgroundColor: c.section, alignItems: 'center', justifyContent: 'center', boxShadow: shadow.inset },
   radio: { width: 26, height: 26, borderRadius: 13, borderWidth: 2, borderColor: c.ink14, alignItems: 'center', justifyContent: 'center' },

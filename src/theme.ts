@@ -105,17 +105,22 @@ export const radius = { pill: 999, card: 22, sheet: 28, chip: 14 };
 
 const mono = Platform.select({ ios: 'Menlo', android: 'monospace', default: 'ui-monospace, Menlo, monospace' });
 
-/** iOS-size type. Body is 17; nothing smaller than 14. */
+/**
+ * iOS-size type. Body is 17; nothing smaller than 14. Every style carries an explicit
+ * lineHeight and turns off Android's extra font padding, so text is not clipped or
+ * pushed off-centre on Android.
+ */
+const text = (t: TextStyle): TextStyle => ({ includeFontPadding: false, ...t });
 export function makeType(c: Palette) {
   return {
-    title: { fontSize: 34, fontWeight: '700', letterSpacing: -0.5, color: c.ink },
-    heading: { fontSize: 22, fontWeight: '700', letterSpacing: -0.3, color: c.ink },
-    section: { fontSize: 14, fontWeight: '600', letterSpacing: 0.6, textTransform: 'uppercase', color: c.ink50 },
-    body: { fontSize: 17, color: c.ink },
-    strong: { fontSize: 17, fontWeight: '600', color: c.ink },
-    caption: { fontSize: 15, color: c.ink50 },
-    small: { fontSize: 14, color: c.ink50 },
-    number: { fontSize: 28, fontWeight: '600', fontFamily: mono, fontVariant: ['tabular-nums'], color: c.ink },
+    title: text({ fontSize: 34, lineHeight: 41, fontWeight: '700', letterSpacing: -0.5, color: c.ink }),
+    heading: text({ fontSize: 22, lineHeight: 28, fontWeight: '700', letterSpacing: -0.3, color: c.ink }),
+    section: text({ fontSize: 14, lineHeight: 18, fontWeight: '600', letterSpacing: 0.6, textTransform: 'uppercase', color: c.ink50 }),
+    body: text({ fontSize: 17, lineHeight: 22, color: c.ink }),
+    strong: text({ fontSize: 17, lineHeight: 22, fontWeight: '600', color: c.ink }),
+    caption: text({ fontSize: 15, lineHeight: 20, color: c.ink50 }),
+    small: text({ fontSize: 14, lineHeight: 19, color: c.ink50 }),
+    number: text({ fontSize: 28, lineHeight: 34, fontWeight: '600', fontFamily: mono, fontVariant: ['tabular-nums'], color: c.ink }),
   } satisfies Record<string, TextStyle>;
 }
 

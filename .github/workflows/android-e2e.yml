@@ -2,12 +2,12 @@ name: Android E2E
 
 # Builds the release APK for x86_64, boots an API 34 emulator and drives the app with
 # Maestro. Logcat, screenshots, screen recordings and frame stats are uploaded as the
-# `e2e-results` artifact. Runs on demand and on pushes to e2e/* branches.
+# `e2e-results` artifact. Runs on demand and on pushes to e2e and e2e-* branches.
 
 on:
   workflow_dispatch:
   push:
-    branches: ['e2e', 'e2e/**']
+    branches: ['e2e', 'e2e-*']
 
 concurrency:
   group: e2e-${{ github.ref }}

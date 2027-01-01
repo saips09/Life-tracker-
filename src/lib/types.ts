@@ -54,6 +54,10 @@ export interface Settings {
   /** Resting burn per day, used for "burned" until a health integration exists. */
   restingKcal: number;
   proteinTarget: number;
+  /** Lift Log AI online tier; the key itself lives in secure storage. */
+  aiProvider?: 'openai' | 'gemini';
+  /** Optional model override for the AI provider. */
+  aiModel?: string;
 }
 
 export type DayState = 'hit' | 'missed' | 'today' | 'upcoming';

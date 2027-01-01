@@ -1,0 +1,53 @@
+appId: com.saips09.liftlog
+name: Lift Log AI adds a described meal
+---
+- runFlow: ../subflows/demo.yaml
+- tapOn:
+    id: "ai-fab"
+- extendedWaitUntil:
+    visible:
+      id: "ai-input"
+    timeout: 5000
+- takeScreenshot: 40-ai-open
+- tapOn:
+    id: "ai-input"
+- inputText: "2 eggs, a cup of rice and a Starbucks grande latte"
+- takeScreenshot: 41-ai-keyboard
+- tapOn:
+    id: "ai-send"
+- extendedWaitUntil:
+    visible: "Breakdown"
+    timeout: 8000
+- waitForAnimationToEnd
+- assertVisible: "Egg.*"
+- assertVisible: "White rice.*"
+- assertVisible: "Starbucks latte.*"
+- takeScreenshot: 42-ai-breakdown
+- tapOn:
+    id: "ai-add"
+- extendedWaitUntil:
+    visible: "Added 3 items to .*"
+    timeout: 5000
+- takeScreenshot: 43-ai-added
+- tapOn:
+    id: "ai-input"
+- inputText: "8 nuggets"
+- tapOn:
+    id: "ai-send"
+- extendedWaitUntil:
+    visible: "Chicken nuggets.*"
+    timeout: 8000
+- hideKeyboard
+- takeScreenshot: 44-ai-nuggets
+- back
+- extendedWaitUntil:
+    notVisible:
+      id: "ai-input"
+    timeout: 5000
+- tapOn:
+    id: "tab-meals"
+- scrollUntilVisible:
+    element: "Starbucks latte.*"
+    direction: DOWN
+    timeout: 10000
+- takeScreenshot: 45-ai-meals

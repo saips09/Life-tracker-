@@ -1,6 +1,22 @@
 import { Text, View } from 'react-native';
+import Animated, { useAnimatedProps } from 'react-native-reanimated';
 import Svg, { Circle, G, Line, Rect, Text as SvgText } from 'react-native-svg';
 import { space, useTheme } from '../theme';
+import { CountUp, useGrow } from './anim';
+
+const ACircle = Animated.createAnimatedComponent(Circle);
+const ARect = Animated.createAnimatedComponent(Rect);
+
+/** One macro arc that sweeps in from 12 o'clock. */
+function Arc({ size, r, stroke, color, len, start, circ, delay }: { size: number; r: number; stroke: number; color: string; len: number; start: number; circ: number; delay: number }) {
+  const p = useGrow(1, delay, 800);
+  const gap = len > 4 ? 2 : 0;
+  const props = useAnimatedProps(() => ({
+    strokeDasharray: [Math.max(0, (len - gap) * p.value), circ],
+    strokeDashoffset: -start * p.value,
+  }));
+  return <ACircle cx={size / 2} cy={size / 2} r={r} stroke={color} strokeWidth={stroke} fill="none" strokeLinecap="butt" animatedProps={props} />;
+}
 
 const arc = (r: number) => 2 * Math.PI * r;
 
@@ -31,27 +47,14 @@ export function MacroRing({ protein, carbs, fat, kcal, size = 148 }: { protein: 
           {sum > 0 &&
             parts.map((p, i) => {
               const len = (p.v / sum) * circ;
-              const gap = len > 4 ? 2 : 0;
-              const el = (
-                <Circle
-                  key={i}
-                  cx={size / 2}
-                  cy={size / 2}
-                  r={r}
-                  stroke={p.color}
-                  strokeWidth={stroke}
-                  fill="none"
-                  strokeDasharray={`${Math.max(0, len - gap)} ${circ}`}
-                  strokeDashoffset={-offset}
-                />
-              );
+              const el = <Arc key={`${i}-${Math.round(len)}`} size={size} r={r} stroke={stroke} color={p.color} len={len} start={offset} circ={circ} delay={i * 90} />;
               offset += len;
               return el;
             })}
         </G>
       </Svg>
       <View style={{ position: 'absolute', inset: 0, alignItems: 'center', justifyContent: 'center' }}>
-        <Text style={[type.number, { fontSize: 26 }]}>{kcal.toLocaleString()}</Text>
+        <CountUp value={kcal} style={[type.number, { fontSize: 26, lineHeight: 32, textAlign: 'center', minWidth: size - stroke * 2 - 8 }]} />
         <Text style={type.small}>kcal</Text>
       </View>
     </View>
@@ -89,7 +92,7 @@ export function CalorieBars({
         const h = Math.max(d.kcal > 0 ? 3 : 0, top + chartH - y(d.kcal));
         return (
           <G key={d.day}>
-            <Rect x={x} y={top + chartH - h} width={barW} height={h} rx={6} fill={d.isToday ? colors.ink : colors.ink30} />
+            <Bar x={x} base={top + chartH} h={h} w={barW} color={d.isToday ? colors.ink : colors.ink30} delay={i * 60} />
             <SvgText x={x + barW / 2} y={height - 6} fontSize={14} fill={d.isToday ? colors.ink : colors.ink50} textAnchor="middle" fontWeight={d.isToday ? '600' : '400'}>
               {d.label}
             </SvgText>
@@ -100,14 +103,21 @@ export function CalorieBars({
   );
 }
 
+/** A bar that grows up from the baseline. */
+function Bar({ x, base, h, w, color, delay }: { x: number; base: number; h: number; w: number; color: string; delay: number }) {
+  const p = useGrow(1, delay, 600);
+  const props = useAnimatedProps(() => ({ y: base - h * p.value, height: h * p.value }));
+  return <ARect x={x} width={w} rx={6} fill={color} animatedProps={props} />;
+}
+
 /** Legend dot + label + value, for the macro ring. */
 export function Legend({ color, label, value }: { color: string; label: string; value: string }) {
   const { type } = useTheme();
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: 28 }}>
       <View style={{ width: 12, height: 12, borderRadius: 6, backgroundColor: color }} />
-      <Text style={[type.body, { flex: 1, fontSize: 16 }]}>{label}</Text>
-      <Text style={[type.body, { fontSize: 16, fontVariant: ['tabular-nums'] }]}>{value}</Text>
+      <Text style={[type.body, { flex: 1, fontSize: 16, lineHeight: 21 }]}>{label}</Text>
+      <Text style={[type.body, { fontSize: 16, lineHeight: 21, fontVariant: ['tabular-nums'] }]}>{value}</Text>
     </View>
   );
 }
