@@ -14,7 +14,8 @@ import { demoData } from './src/data/seed';
 import { FoodTemplate } from './src/data/foods';
 import { localISO } from './src/lib/dates';
 import { toUnit, volumeOf } from './src/lib/nutrition';
-import { Meal, Workout, WorkoutExercise } from './src/lib/types';
+import { findPRs } from './src/lib/records';
+import { Meal } from './src/lib/types';
 import { MealsScreen } from './src/screens/MealsScreen';
 import { ProfileScreen } from './src/screens/ProfileScreen';
 import { SessionScreen } from './src/screens/SessionScreen';
@@ -180,13 +181,6 @@ function LoadingSkeleton() {
       <Skeleton height={120} radius={radius.card} />
     </View>
   );
-}
-
-/** Personal records: a set heavier than any earlier set of the same exercise. */
-export function findPRs(exercises: WorkoutExercise[], history: Workout[]): string[] {
-  const best = new Map<string, number>();
-  for (const w of history) for (const e of w.exercises) for (const st of e.sets) best.set(e.name, Math.max(best.get(e.name) ?? 0, st.weightLb));
-  return exercises.filter((e) => best.has(e.name) && e.sets.some((st) => st.weightLb > (best.get(e.name) ?? Infinity))).map((e) => e.name);
 }
 
 function Main() {
