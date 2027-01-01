@@ -76,11 +76,17 @@ export function Sheet({ visible, title, onClose, onConfirm, confirmDisabled, sea
     (after?: () => void) => {
       if (closing.current) return;
       closing.current = true;
-      if (backdrop) backdrop.value = withTiming(0, { duration: d(240) });
-      y.value = withTiming(height, { duration: d(240), easing: Easing.in(Easing.quad) }, (done) => {
+      if (d(1) === 0) {
+        // Reduced motion: no slide, just close.
+        if (backdrop) backdrop.value = 0;
+        y.value = height;
+        finish(after);
+        return;
+      }
+      if (backdrop) backdrop.value = withTiming(0, { duration: 240 });
+      y.value = withTiming(height, { duration: 240, easing: Easing.in(Easing.quad) }, (done) => {
         if (done) scheduleOnRN(finish, after);
       });
-      if (d(1) === 0) finish(after);
     },
     [backdrop, d, finish, height, y],
   );
@@ -212,10 +218,14 @@ export function QuickActionsHost({ children, blurTarget }: { children: ReactNode
     [d, p],
   );
   const hide = useCallback(() => {
-    p.value = withTiming(0, { duration: d(150) }, (done) => {
+    if (d(1) === 0) {
+      p.value = 0;
+      setMenu(null);
+      return;
+    }
+    p.value = withTiming(0, { duration: 150 }, (done) => {
       if (done) scheduleOnRN(setMenu, null);
     });
-    if (d(1) === 0) setMenu(null);
   }, [d, p]);
 
   const fade = useAnimatedStyle(() => ({ opacity: p.value }));
@@ -341,10 +351,14 @@ export function Stack({ base, top, onPop, gestureEnabled }: { base: ReactNode; t
       setShown(top);
       p.value = withTiming(1, { duration: d(320), easing: Easing.out(Easing.cubic) });
     } else if (shown) {
-      p.value = withTiming(0, { duration: d(260), easing: Easing.out(Easing.cubic) }, (done) => {
-        if (done) scheduleOnRN(setShown, null);
-      });
-      if (d(1) === 0) setShown(null);
+      if (d(1) === 0) {
+        p.value = 0;
+        setShown(null);
+      } else {
+        p.value = withTiming(0, { duration: 260, easing: Easing.out(Easing.cubic) }, (done) => {
+          if (done) scheduleOnRN(setShown, null);
+        });
+      }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [top]);
